@@ -120,6 +120,51 @@ body {
   background: var(--bad);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.night-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.night-btn:active {
+  transform: scale(0.96);
+}
+.night-btn.is-night {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7DDAFF;
+}
+.top-gps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--panel-border);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.top-gps-pill.good { color: #34D399; border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.12); }
+.top-gps-pill.mid { color: #FBBF24; border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.12); }
+.top-gps-pill.poor { color: #F87171; border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.12); }
+
 .theme-btn {
   display: inline-flex;
   align-items: center;
@@ -172,6 +217,29 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: pan-y;
+}
+.swipe-toast {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #F8FAFC;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 15;
+  white-space: nowrap;
+}
+.swipe-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .gauge-svg {
@@ -231,37 +299,40 @@ body {
 
 .metrics-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1.05fr 0.95fr 1.15fr;
+  gap: 8px;
 }
 
 .metric-card {
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  border-radius: 16px;
-  padding: 12px 14px;
+  border-radius: 14px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 
 .metric-label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
 }
 .metric-label svg.glyph {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 
 .metric-value {
   font-family: "JetBrains Mono", monospace;
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 700;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
@@ -604,6 +675,22 @@ body {
 .gauge-box.is-volvo-digital .volvo-panel {
   display: block;
 }
+.gauge-box.is-night-volvo .volvo-screen {
+  background: linear-gradient(180deg, #111827 0%, #090D14 100%);
+  color: #F8FAFC;
+}
+.gauge-box.is-night-volvo .volvo-speed { color: #F8FAFC; }
+.gauge-box.is-night-volvo .volvo-unit,
+.gauge-box.is-night-volvo .volvo-meta { color: #94A3B8; }
+.gauge-box.is-night-volvo .volvo-ready { color: #4ADE80; }
+.gauge-box.is-night-volvo .volvo-ready.driving { color: #38BDF8; }
+.gauge-box.is-night-volvo .volvo-power-track { background: rgba(148, 163, 184, 0.22); }
+.gauge-box.is-night-volvo .volvo-power-zero { background: rgba(248, 250, 252, 0.32); }
+.gauge-box.is-night-volvo .volvo-gears { color: #64748B; }
+.gauge-box.is-night-volvo .volvo-gears .active { color: #F8FAFC; background: rgba(248, 250, 252, 0.12); }
+.gauge-box.is-night-volvo .volvo-gears .active.d { color: #38BDF8; background: rgba(56, 189, 248, 0.16); }
+.gauge-box.is-night-volvo .volvo-gears .active.r { color: #F87171; background: rgba(248, 113, 113, 0.18); }
+
 .volvo-screen {
   background: linear-gradient(180deg, #F8FAFC 0%, #EFF3F7 100%);
   border-radius: 14px;
@@ -781,6 +868,22 @@ body {
 .gauge-box.is-ioniq-ev .ioniq-panel {
   display: block;
 }
+.gauge-box.is-night-volvo .ioniq-screen {
+  background: linear-gradient(180deg, #0D131F 0%, #070B12 100%);
+  color: #F8FAFC;
+}
+.gauge-box.is-night-volvo .ioniq-px { background: #334155; }
+.gauge-box.is-night-volvo .ioniq-px.on { background: #00D2FF; box-shadow: 0 0 8px rgba(0, 210, 255, 0.55); }
+.gauge-box.is-night-volvo .ioniq-badge { color: #38BDF8; }
+.gauge-box.is-night-volvo .ioniq-speed { color: #F8FAFC; }
+.gauge-box.is-night-volvo .ioniq-unit,
+.gauge-box.is-night-volvo .ioniq-side-label,
+.gauge-box.is-night-volvo .ioniq-footer { color: #94A3B8; }
+.gauge-box.is-night-volvo .ioniq-bar-track { background: rgba(148, 163, 184, 0.2); }
+.gauge-box.is-night-volvo .ioniq-gear-pill { background: rgba(148, 163, 184, 0.16); color: #E2E8F0; }
+.gauge-box.is-night-volvo .ioniq-gear-pill.driving { background: rgba(56, 189, 248, 0.2); color: #38BDF8; }
+.gauge-box.is-night-volvo .ioniq-gear-pill.rev { background: rgba(248, 113, 113, 0.2); color: #F87171; }
+
 .ioniq-screen {
   background: linear-gradient(180deg, #F5F8FC 0%, #E9EFF6 100%);
   border-radius: 14px;
@@ -938,17 +1041,22 @@ body {
 <header class="topbar">
   <div class="brand">
     <span id="statusDot" class="status-dot"></span>
-    <span>EX30 클러스터</span>
+    <span>EX30</span>
+    <span id="topGpsPill" class="top-gps-pill">GPS 대기</span>
   </div>
-  <button id="themeBtn" class="theme-btn" type="button" aria-label="클러스터 테마 선택">
-    <span class="theme-swatch"></span>
-    <span id="themeName">볼보 R-Design</span>
-    <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
-  </button>
+  <div class="topbar-actions">
+    <button id="nightBtn" class="night-btn" type="button" aria-label="주간/야간 모드 전환">자동</button>
+    <button id="themeBtn" class="theme-btn" type="button" aria-label="클러스터 테마 선택">
+      <span class="theme-swatch"></span>
+      <span id="themeName">볼보 R-Design</span>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+    </button>
+  </div>
 </header>
 
 <main class="cluster-wrap">
-  <section class="gauge-box" aria-label="아날로그 속도계">
+  <section id="gaugeBox" class="gauge-box" aria-label="속도계">
+    <div id="swipeToast" class="swipe-toast"></div>
     <svg class="gauge-svg" viewBox="0 0 300 300">
       <defs>
         <radialGradient id="dialGrad" cx="50%" cy="42%" r="60%">
@@ -1133,12 +1241,16 @@ body {
       <div class="metric-card">
         <div class="metric-label">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
-          <span>GPS 정확도</span>
+          <span>주행 거리</span>
         </div>
-        <div class="metric-value acc-badge">
-          <span id="accVal">-- m</span>
-          <span id="accPill" class="acc-pill">대기</span>
+        <div id="distVal" class="metric-value">0.0 km</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <span>최고 · 평균</span>
         </div>
+        <div id="speedStatsVal" class="metric-value">0 / 0</div>
       </div>
     </div>
 
@@ -1190,6 +1302,7 @@ body {
 
   const OFFSET_KEY = "ex30_speed_offset";
   const THEME_KEY = "ex30_cluster_skin";
+  const NIGHT_KEY = "ex30_night_mode";
 
   const THEMES = [
     {
@@ -1226,6 +1339,11 @@ body {
         "--needle": "#DC2626", "--cap-bg": "#1F2024", "--cap-rim": "#9CA3AF",
         "--lcd-bg": "#15130E", "--lcd-border": "#713F12", "--lcd-fg": "#FDE047", "--lcd-unit": "#CA8A04",
         "--accent": "#FACC15", "--btn-primary": "#DC2626"
+      },
+      nightVars: {
+        "--dial-bg": "#2B2206", "--dial-bg2": "#141003", "--dial-ring": "rgba(250,204,21,0.3)",
+        "--tick-major": "#FACC15", "--tick-minor": "rgba(250,204,21,0.55)", "--dial-num": "#FDE047",
+        "--needle": "#EF4444", "--cap-bg": "#1F1B10", "--cap-rim": "#856404"
       }
     },
     {
@@ -1238,6 +1356,11 @@ body {
         "--needle": "#C83228", "--cap-bg": "#C8BEA8", "--cap-rim": "#7A705E",
         "--lcd-bg": "#1F1A14", "--lcd-border": "#8C7B62", "--lcd-fg": "#FBBF24", "--lcd-unit": "#D6B06A",
         "--accent": "#F59E0B", "--btn-primary": "#B45309"
+      },
+      nightVars: {
+        "--dial-bg": "#241F18", "--dial-bg2": "#120F0B", "--dial-ring": "rgba(237,227,206,0.24)",
+        "--tick-major": "#EDE3CE", "--tick-minor": "rgba(214,198,165,0.52)", "--dial-num": "#EDE3CE",
+        "--needle": "#E04438", "--cap-bg": "#2A231B", "--cap-rim": "#7A705E"
       }
     },
     {
@@ -1309,6 +1432,8 @@ body {
 
   let currentThemeId = localStorage.getItem(THEME_KEY) || "volvo-digital";
   if (!THEMES.some((t) => t.id === currentThemeId)) currentThemeId = "volvo-digital";
+  let nightMode = localStorage.getItem(NIGHT_KEY) || "auto";
+  if (!["auto", "day", "night"].includes(nightMode)) nightMode = "auto";
 
   let isRunning = false;
   let watchId = null;
@@ -1316,6 +1441,8 @@ body {
   let pollId = null;
   let pollInFlight = false;
   let elapsedMs = 0;
+  let tripDistMeters = 0;
+  let maxKmh = 0;
   let lastTickTs = null;
   let lastGpsTs = 0;
   let lastPosTimestamp = 0;
@@ -1349,6 +1476,9 @@ body {
 
   const $ = (id) => document.getElementById(id);
   const statusDot = $("statusDot");
+  const topGpsPill = $("topGpsPill");
+  const nightBtn = $("nightBtn");
+  const swipeToast = $("swipeToast");
   const themeBtn = $("themeBtn");
   const themeName = $("themeName");
   const ticksLayer = $("ticksLayer");
@@ -1356,8 +1486,8 @@ body {
   const lcdSpeed = $("lcdSpeed");
   const lcdSub = $("lcdSub");
   const elapsedVal = $("elapsedVal");
-  const accVal = $("accVal");
-  const accPill = $("accPill");
+  const distVal = $("distVal");
+  const speedStatsVal = $("speedStatsVal");
   const offsetReset = $("offsetReset");
   const toggleBtn = $("toggleBtn");
   const toggleText = $("toggleText");
@@ -1425,12 +1555,20 @@ body {
     }
   }
 
+  function applyThemeVars(t, isNight) {
+    const root = document.documentElement;
+    Object.entries(t.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    if (isNight && t.nightVars) {
+      Object.entries(t.nightVars).forEach(([k, v]) => root.style.setProperty(k, v));
+    }
+  }
+
   function applyTheme(themeId) {
     const t = THEMES.find((x) => x.id === themeId) || THEMES[0];
     currentThemeId = t.id;
     localStorage.setItem(THEME_KEY, t.id);
-    const root = document.documentElement;
-    Object.entries(t.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    const isNight = nightMode === "night" || (nightMode === "auto" && isAutoNightNow());
+    applyThemeVars(t, isNight);
     themeName.textContent = t.name;
     gaugeBox.classList.remove("is-digital", "is-volvo-digital", "is-bmw-idrive", "is-ioniq-ev");
     if (t.id === "volvo-digital") {
@@ -1649,21 +1787,25 @@ body {
 
     if (typeof accuracy === "number" && !Number.isNaN(accuracy)) {
       const m = Math.round(accuracy);
-      accVal.textContent = `±${m} m`;
-      accPill.className = "acc-pill " + (m <= 15 ? "good" : m <= 35 ? "mid" : "poor");
-      accPill.textContent = m <= 15 ? "양호" : m <= 35 ? "보통" : "약함";
+      topGpsPill.className = "top-gps-pill " + (m <= 15 ? "good" : m <= 35 ? "mid" : "poor");
+      topGpsPill.textContent = `±${m}m ${m <= 15 ? "양호" : m <= 35 ? "보통" : "약함"}`;
     }
 
     let instantKmh = null;
-    if (typeof speed === "number" && !Number.isNaN(speed) && speed >= 0) {
-      instantKmh = speed * 3.6;
-    } else if (prevPos) {
+    let stepDist = 0;
+    if (prevPos) {
       const dt = (ts - prevPos.ts) / 1000;
-      if (dt >= 0.4 && dt <= 8 && (accuracy || 999) <= 50) {
+      if (dt >= 0.4 && dt <= 10 && (accuracy || 999) <= 50) {
         const dist = haversineMeters(prevPos.lat, prevPos.lon, latitude, longitude);
         const calc = (dist / dt) * 3.6;
-        if (calc < 250) instantKmh = calc;
+        if (calc < 250) stepDist = dist;
+        if (typeof speed !== "number" || Number.isNaN(speed) || speed < 0) {
+          if (calc < 250) instantKmh = calc;
+        }
       }
+    }
+    if (typeof speed === "number" && !Number.isNaN(speed) && speed >= 0) {
+      instantKmh = speed * 3.6;
     }
     prevPos = { lat: latitude, lon: longitude, ts };
 
@@ -1720,6 +1862,12 @@ body {
       }
       smoothedKmh = fusedMps * 3.6;
       if (smoothedKmh < 1.2) smoothedKmh = 0;
+      if (stepDist >= 2.5 && smoothedKmh >= 2.0) {
+        tripDistMeters += stepDist;
+      }
+      const shownNow = smoothedKmh > 0 ? Math.max(0, Math.round(smoothedKmh + offset)) : 0;
+      if (shownNow > maxKmh) maxKmh = shownNow;
+      updateTripStats();
       statusDot.className = "status-dot live";
       renderSpeed(smoothedKmh);
     }
@@ -1882,6 +2030,8 @@ body {
       elapsedMs += now - lastTickTs;
       lastTickTs = now;
       elapsedVal.textContent = formatElapsed(elapsedMs);
+      updateTripStats();
+      if (nightMode === "auto") syncNightMode();
       if (currentGear === "D" && stoppedSinceTs !== null && now - stoppedSinceTs >= PARK_HOLD_MS) {
         currentGear = "P";
         stoppedSinceTs = null;
@@ -1950,17 +2100,91 @@ body {
     else startTracking();
   });
 
+  function isAutoNightNow() {
+    const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const h = new Date().getHours();
+    const m = new Date().getMinutes();
+    const minOfDay = h * 60 + m;
+    const isNightHour = minOfDay >= 18 * 60 + 30 || minOfDay < 6 * 60 + 30;
+    return sysDark || isNightHour;
+  }
+
+  function syncNightMode() {
+    const isNight = nightMode === "night" || (nightMode === "auto" && isAutoNightNow());
+    gaugeBox.classList.toggle("is-night-volvo", isNight);
+    nightBtn.classList.toggle("is-night", isNight);
+    const curT = THEMES.find((x) => x.id === currentThemeId);
+    if (curT) applyThemeVars(curT, isNight);
+    if (nightMode === "auto") {
+      nightBtn.textContent = isNight ? "자동·밤" : "자동·낮";
+    } else if (nightMode === "night") {
+      nightBtn.textContent = "야간";
+    } else {
+      nightBtn.textContent = "주간";
+    }
+  }
+
+  function updateTripStats() {
+    const km = tripDistMeters / 1000;
+    distVal.textContent = `${km.toFixed(1)} km`;
+    const avg = elapsedMs >= 5000 ? Math.round(km / (elapsedMs / 3600000)) : 0;
+    speedStatsVal.textContent = `${maxKmh} / ${avg}`;
+  }
+
+  let toastTimer = null;
+  function showSwipeToast(msg) {
+    swipeToast.textContent = msg;
+    swipeToast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => swipeToast.classList.remove("show"), 1100);
+  }
+
+  let touchStartX = null;
+  let touchStartY = null;
+  gaugeBox.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  gaugeBox.addEventListener("touchend", (e) => {
+    if (touchStartX === null || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const idx = THEMES.findIndex((t) => t.id === currentThemeId);
+    const nextIdx = dx < 0
+      ? (idx + 1) % THEMES.length
+      : (idx - 1 + THEMES.length) % THEMES.length;
+    applyTheme(THEMES[nextIdx].id);
+    showSwipeToast(`${nextIdx + 1}/${THEMES.length} · ${THEMES[nextIdx].name}`);
+  }, { passive: true });
+
+  nightBtn.addEventListener("click", () => {
+    nightMode = nightMode === "auto" ? "day" : nightMode === "day" ? "night" : "auto";
+    localStorage.setItem(NIGHT_KEY, nightMode);
+    syncNightMode();
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", () => { if (nightMode === "auto") syncNightMode(); });
+  }
+
   $("resetBtn").addEventListener("click", () => {
     elapsedMs = 0;
+    tripDistMeters = 0;
+    maxKmh = 0;
     lastTickTs = isRunning ? Date.now() : null;
     elapsedVal.textContent = "00:00:00";
+    updateTripStats();
     if (!isRunning) {
       statusDot.className = "status-dot";
       smoothedKmh = 0;
       renderSpeed(null);
-      accVal.textContent = "-- m";
-      accPill.className = "acc-pill";
-      accPill.textContent = "대기";
+      topGpsPill.className = "top-gps-pill";
+      topGpsPill.textContent = "GPS 대기";
       noticeLine.className = "notice-line";
       noticeLine.textContent = "초기화됨 · 시작을 누르면 측정을 시작합니다.";
     }
@@ -1996,6 +2220,8 @@ body {
   // 초기화
   buildDial();
   applyTheme(currentThemeId);
+  syncNightMode();
+  updateTripStats();
   renderOffset();
   setNeedle(0);
 })();
