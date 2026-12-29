@@ -1472,7 +1472,7 @@ body {
   let biasVec = { x: 0, y: 0, z: 0 }; // 정차 중 온라인 학습되는 3축 가속도 바이어스
   let accelEnergy = 0; // ZUPT용 전방 가속도 에너지 이동평균
   let lastGpsMps = 0;
-  let recentAccel = { x: 0, y: 0, z: 0, ts: 0 };
+  let imuWin = { sumX: 0, sumY: 0, sumZ: 0, count: 0, maxGyro: 0 };
 
   const $ = (id) => document.getElementById(id);
   const statusDot = $("statusDot");
@@ -1814,14 +1814,14 @@ body {
       const nowVelTs = Date.now();
       lastGpsMps = gpsMps;
 
-      // GPS 가속 구간에서 차량 전방 축 자동 정렬 학습 (바이어스 제거된 벡터 사용)
+      // GPS 가속 구간에서 차량 전방 축 자동 정렬 학습 (직진 구간 평균 벡터 + 자이로 필터)
       if (prevGpsMps !== null && prevGpsVelTs > 0) {
         const dtGps = (nowVelTs - prevGpsVelTs) / 1000;
-        if (dtGps >= 0.4 && dtGps <= 2.5 && nowVelTs - recentAccel.ts < 300) {
+        if (dtGps >= 0.4 && dtGps <= 2.5 && imuWin.count >= 8 && imuWin.maxGyro < 18) {
           const dvdt = (gpsMps - prevGpsMps) / dtGps;
-          const ax = recentAccel.x - biasVec.x;
-          const ay = recentAccel.y - biasVec.y;
-          const az = recentAccel.z - biasVec.z;
+          const ax = imuWin.sumX / imuWin.count;
+          const ay = imuWin.sumY / imuWin.count;
+          const az = imuWin.sumZ / imuWin.count;
           const aMag = Math.hypot(ax, ay, az);
           if (gpsMps > 3.5 && Math.abs(dvdt) > 0.55 && aMag > 0.35) {
             const sign = dvdt >= 0 ? 1 : -1;
@@ -1840,6 +1840,7 @@ body {
           }
         }
       }
+      imuWin = { sumX: 0, sumY: 0, sumZ: 0, count: 0, maxGyro: 0 };
       prevGpsMps = gpsMps;
       prevGpsVelTs = nowVelTs;
 
@@ -1890,7 +1891,6 @@ body {
     const acc = e.acceleration;
     if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
     const now = performance.now();
-    recentAccel = { x: acc.x, y: acc.y, z: acc.z, ts: Date.now() };
     if (!lastImuTs) {
       lastImuTs = now;
       return;
@@ -1905,10 +1905,20 @@ body {
       biasVec.z = biasVec.z * 0.95 + acc.z * 0.05;
     }
 
-    if (!fwdVec) return;
     const ax = acc.x - biasVec.x;
     const ay = acc.y - biasVec.y;
     const az = acc.z - biasVec.z;
+
+    // GPS 샘플 간 직진 구간 평균 벡터·자이로 누적
+    const rr = e.rotationRate;
+    const gyroMag = rr && rr.alpha !== null ? Math.hypot(rr.alpha || 0, rr.beta || 0, rr.gamma || 0) : 0;
+    imuWin.sumX += ax;
+    imuWin.sumY += ay;
+    imuWin.sumZ += az;
+    imuWin.count += 1;
+    if (gyroMag > imuWin.maxGyro) imuWin.maxGyro = gyroMag;
+
+    if (!fwdVec) return;
     const fwdAccel = ax * fwdVec.x + ay * fwdVec.y + az * fwdVec.z;
 
     accelEnergy = accelEnergy * 0.85 + (fwdAccel * fwdAccel) * 0.15;
@@ -1916,9 +1926,17 @@ body {
     lastImuAccelTs = Date.now();
     updateVolvoPowerBar(currentAccelMps2);
 
-    // ZUPT: GPS 정차 상태 + 가속도 에너지 낮으면 0 고정
+    const gpsAgeMs = lastGpsTs ? Date.now() - lastGpsTs : 0;
+
+    // ZUPT & 터널/GPS 두절 시 드리프트 방지 감쇠
     if (lastGpsMps < 0.35 && accelEnergy < 0.04) {
       fusedMps = 0;
+    } else if (fusedMps < 0.6 && accelEnergy < 0.025) {
+      fusedMps = fusedMps < 0.15 ? 0 : fusedMps * 0.72;
+    } else if (gpsAgeMs > 3000) {
+      // GPS 3초 이상 두절(터널 등): 적분 중단 및 완만 감쇠로 표류 방지
+      fusedMps = Math.max(0, fusedMps * Math.max(0, 1 - 0.18 * dt));
+      kalmanVar = Math.min(8.0, kalmanVar + Q_ACCEL * dt);
     } else {
       const cleanAccel = Math.abs(fwdAccel) < 0.12 ? 0 : fwdAccel;
       fusedMps = Math.max(0, fusedMps + cleanAccel * dt);
@@ -1961,6 +1979,10 @@ body {
   async function acquireWakeLock() {
     if (!("wakeLock" in navigator)) {
       wakeActive = false;
+      return;
+    }
+    if (wakeLock && !wakeLock.released) {
+      wakeActive = true;
       return;
     }
     try {
@@ -2049,7 +2071,7 @@ body {
 
     pollId = setInterval(() => {
       if (!isRunning || pollInFlight) return;
-      if (Date.now() - lastGpsTs < 800) return;
+      if (Date.now() - lastGpsTs < 1800) return;
       pollInFlight = true;
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -2176,6 +2198,11 @@ body {
     elapsedMs = 0;
     tripDistMeters = 0;
     maxKmh = 0;
+    fwdVec = null;
+    biasVec = { x: 0, y: 0, z: 0 };
+    imuWin = { sumX: 0, sumY: 0, sumZ: 0, count: 0, maxGyro: 0 };
+    prevGpsMps = null;
+    prevGpsVelTs = 0;
     lastTickTs = isRunning ? Date.now() : null;
     elapsedVal.textContent = "00:00:00";
     updateTripStats();
