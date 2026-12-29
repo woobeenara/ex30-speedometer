@@ -785,10 +785,15 @@ body {
   let imuListenerBound = false;
   let lastImuTs = 0;
   let fusedMps = 0;
+  let kalmanVar = 1.0; // 속도 추정 오차 분산 P (m^2/s^2)
+  const Q_ACCEL = 0.35; // IMU 프로세스 노이즈 공분산 증가율
   let lastRenderTs = 0;
   let prevGpsMps = null;
   let prevGpsVelTs = 0;
   let fwdVec = null; // 학습된 차량 전방 단위벡터 {x, y, z}
+  let biasVec = { x: 0, y: 0, z: 0 }; // 정차 중 온라인 학습되는 3축 가속도 바이어스
+  let accelEnergy = 0; // ZUPT용 전방 가속도 에너지 이동평균
+  let lastGpsMps = 0;
   let recentAccel = { x: 0, y: 0, z: 0, ts: 0 };
 
   const $ = (id) => document.getElementById(id);
@@ -956,18 +961,22 @@ body {
     if (instantKmh !== null) {
       const gpsMps = instantKmh / 3.6;
       const nowVelTs = Date.now();
+      lastGpsMps = gpsMps;
 
-      // GPS 가속 구간에서 차량 전방 축 자동 정렬 학습
+      // GPS 가속 구간에서 차량 전방 축 자동 정렬 학습 (바이어스 제거된 벡터 사용)
       if (prevGpsMps !== null && prevGpsVelTs > 0) {
         const dtGps = (nowVelTs - prevGpsVelTs) / 1000;
         if (dtGps >= 0.4 && dtGps <= 2.5 && nowVelTs - recentAccel.ts < 300) {
           const dvdt = (gpsMps - prevGpsMps) / dtGps;
-          const aMag = Math.hypot(recentAccel.x, recentAccel.y, recentAccel.z);
+          const ax = recentAccel.x - biasVec.x;
+          const ay = recentAccel.y - biasVec.y;
+          const az = recentAccel.z - biasVec.z;
+          const aMag = Math.hypot(ax, ay, az);
           if (gpsMps > 1.5 && Math.abs(dvdt) > 0.55 && aMag > 0.35) {
             const sign = dvdt >= 0 ? 1 : -1;
-            const nx = (sign * recentAccel.x) / aMag;
-            const ny = (sign * recentAccel.y) / aMag;
-            const nz = (sign * recentAccel.z) / aMag;
+            const nx = (sign * ax) / aMag;
+            const ny = (sign * ay) / aMag;
+            const nz = (sign * az) / aMag;
             if (!fwdVec) {
               fwdVec = { x: nx, y: ny, z: nz };
             } else {
@@ -983,11 +992,22 @@ body {
       prevGpsMps = gpsMps;
       prevGpsVelTs = nowVelTs;
 
-      // 상보 필터 보정: GPS가 들어올 때마다 드리프트 교정
+      // 1D 칼만 필터 업데이트: GPS 정확도(accuracy)에 따라 측정 잡음 R 동적 조절
       if (imuState === "active" && fwdVec) {
-        fusedMps = gpsMps < 0.35 ? 0 : fusedMps * 0.22 + gpsMps * 0.78;
+        if (gpsMps < 0.35 && accelEnergy < 0.06) {
+          // ZUPT: 정차 확정 시 속도·분산 즉시 영점 보정
+          fusedMps = 0;
+          kalmanVar = 0.05;
+        } else {
+          const accM = (typeof accuracy === "number" && !Number.isNaN(accuracy)) ? accuracy : 15;
+          const R = Math.max(0.08, Math.pow(accM / 12, 2));
+          const K = kalmanVar / (kalmanVar + R);
+          fusedMps = Math.max(0, fusedMps + K * (gpsMps - fusedMps));
+          kalmanVar = Math.max(0.02, (1 - K) * kalmanVar);
+        }
       } else {
         fusedMps = gpsMps < 0.35 ? 0 : gpsMps;
+        kalmanVar = 0.2;
       }
       smoothedKmh = fusedMps * 3.6;
       if (smoothedKmh < 1.2) smoothedKmh = 0;
@@ -998,7 +1018,7 @@ body {
     const wakeStr = wakeActive ? "화면유지 ON" : "화면유지 OFF";
     const imuStr =
       imuState === "active"
-        ? (fwdVec ? "IMU+GPS 퓨전" : "IMU 정렬 중")
+        ? (fwdVec ? "IMU+GPS 칼만" : "IMU 정렬 중")
         : imuState === "denied"
           ? "IMU 거부"
           : "GPS 단독";
@@ -1021,11 +1041,29 @@ body {
     const dt = Math.min(0.1, (now - lastImuTs) / 1000);
     lastImuTs = now;
 
+    // 정차 중 3축 가속도 바이어스 온라인 학습
+    if (lastGpsMps < 0.35 && Math.hypot(acc.x, acc.y, acc.z) < 0.45) {
+      biasVec.x = biasVec.x * 0.95 + acc.x * 0.05;
+      biasVec.y = biasVec.y * 0.95 + acc.y * 0.05;
+      biasVec.z = biasVec.z * 0.95 + acc.z * 0.05;
+    }
+
     if (!fwdVec) return;
-    const fwdAccel = acc.x * fwdVec.x + acc.y * fwdVec.y + acc.z * fwdVec.z;
-    // 미세 진동 노이즈 데드밴드
-    const cleanAccel = Math.abs(fwdAccel) < 0.18 ? 0 : fwdAccel;
-    fusedMps = Math.max(0, fusedMps + cleanAccel * dt);
+    const ax = acc.x - biasVec.x;
+    const ay = acc.y - biasVec.y;
+    const az = acc.z - biasVec.z;
+    const fwdAccel = ax * fwdVec.x + ay * fwdVec.y + az * fwdVec.z;
+
+    accelEnergy = accelEnergy * 0.85 + (fwdAccel * fwdAccel) * 0.15;
+
+    // ZUPT: GPS 정차 상태 + 가속도 에너지 낮으면 0 고정
+    if (lastGpsMps < 0.35 && accelEnergy < 0.04) {
+      fusedMps = 0;
+    } else {
+      const cleanAccel = Math.abs(fwdAccel) < 0.12 ? 0 : fwdAccel;
+      fusedMps = Math.max(0, fusedMps + cleanAccel * dt);
+      kalmanVar = Math.min(8.0, kalmanVar + Q_ACCEL * dt);
+    }
 
     // 15Hz(약 66ms) 간격으로 부드럽게 바늘/숫자 갱신
     if (now - lastRenderTs >= 65) {
