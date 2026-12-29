@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EX30 GPS+IMU 속도계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/*
+  세 가지 구상:
+  1. 1970년대 아날로그 크롬 베젤과 주황색 바늘이 달린 클래식 기계식 계기판
+  2. 스칸디나비안 디지털 + 아날로그 하이브리드 워치페이스
+  3. 10가지 자동차 명가 아날로그 클러스터(볼보 R-Design 블루·포르쉐 911·벤츠 크롬 등)를 전환하며 쓰는 회전 바늘 + 6시 방향 디지털 LCD 계기판
+
+  선택: 3번. 메탈릭 다중 링 베젤과 270° 정밀 눈금, 부드럽게 회전하는 아날로그 바늘, 6시 방향 디지털 속도 LCD 창을 갖추고 상단 피커에서 10종 테마를 즉시 전환·저장한다.
+*/
+:root {
+  --bg: #0A0E16;
+  --panel: #131924;
+  --panel-border: rgba(255, 255, 255, 0.09);
+  --text: #F4F7FB;
+  --muted: #8E9BB0;
+  --btn-bg: #1B2333;
+
+  --bezel-1: #AEB8C6;
+  --bezel-2: #687382;
+  --bezel-3: #D2DAE4;
+  --bezel-4: #2E3642;
+
+  --dial-bg: #12387A;
+  --dial-bg2: #0B224D;
+  --dial-ring: rgba(120, 175, 255, 0.35);
+  --tick-major: #F5F8FF;
+  --tick-minor: rgba(170, 205, 255, 0.72);
+  --dial-num: #F5F8FF;
+  --needle: #FF4E2A;
+  --cap-bg: #202A3A;
+  --cap-rim: #BEC8D7;
+
+  --lcd-bg: #09142C;
+  --lcd-border: #467DCD;
+  --lcd-fg: #7DDAFF;
+  --lcd-unit: #96BEEB;
+
+  --accent: #38BDF8;
+  --btn-primary: #1676D2;
+  --btn-primary-text: #FFFFFF;
+
+  --ok: #34D399;
+  --warn: #FBBF24;
+  --bad: #F87171;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  transition: background 0.25s ease;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  gap: 6px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.status-dot.live {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+.status-dot.paused {
+  background: var(--warn);
+}
+.status-dot.error {
+  background: var(--bad);
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-btn:active {
+  transform: scale(0.96);
+}
+.theme-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dial-bg);
+  border: 2px solid var(--needle);
+  flex-shrink: 0;
+}
+.theme-btn svg.glyph {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.cluster-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gauge-box {
+  position: relative;
+  width: min(96vw, 480px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+}
+
+.tick-label {
+  fill: var(--dial-num);
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.needle-group {
+  transform-origin: 150px 150px;
+  transition: transform 0.05s linear;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.65));
+}
+
+.lcd-speed {
+  font-family: "JetBrains Mono", "Barlow Condensed", monospace;
+  font-size: 50px;
+  font-weight: 800;
+  fill: var(--lcd-fg);
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.lcd-unit {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--lcd-unit);
+  text-anchor: middle;
+}
+.lcd-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  fill: var(--lcd-unit);
+  text-anchor: middle;
+  opacity: 0.88;
+}
+
+/* 조작 패널 */
+.side-panel {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.metric-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.metric-label svg.glyph {
+  width: 14px;
+  height: 14px;
+}
+
+.metric-value {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.acc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.acc-pill {
+  font-family: "Pretendard", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--muted);
+}
+.acc-pill.good { color: var(--ok); }
+.acc-pill.mid { color: var(--warn); }
+.acc-pill.poor { color: var(--bad); }
+
+.offset-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.offset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.offset-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+.offset-desc {
+  font-size: 11px;
+  color: var(--muted);
+}
+.offset-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.step-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-btn:active { transform: scale(0.94); }
+
+.offset-val-btn {
+  min-width: 60px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.offset-val-btn:active { transform: scale(0.95); }
+
+.controls-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.main-btn {
+  height: 52px;
+  border-radius: 16px;
+  border: none;
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.main-btn:active { transform: scale(0.98); }
+.main-btn.running { background: #DC2626; }
+.main-btn svg.glyph { width: 19px; height: 19px; }
+
+.reset-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.reset-btn:active { transform: scale(0.95); }
+
+.notice-line {
+  min-height: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.notice-line.err { color: var(--bad); }
+
+/* 테마 선택 시트 */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 12px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.sheet-backdrop.open {
+  display: flex;
+}
+.sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 76dvh;
+  background: #141A26;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+.sheet-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.theme-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-right: 2px;
+}
+.theme-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1B2333;
+  color: #F1F5F9;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-item.active {
+  border-color: #38BDF8;
+  background: rgba(56, 189, 248, 0.14);
+}
+.theme-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+.theme-dot::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 780px) {
+  .cluster-wrap {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .gauge-box {
+    width: min(54vw, 86vh, 480px);
+  }
+  .side-panel {
+    max-width: 360px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span id="statusDot" class="status-dot"></span>
+    <span>EX30 클러스터</span>
+  </div>
+  <button id="themeBtn" class="theme-btn" type="button" aria-label="클러스터 테마 선택">
+    <span class="theme-swatch"></span>
+    <span id="themeName">볼보 R-Design</span>
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+  </button>
+</header>
+
+<main class="cluster-wrap">
+  <section class="gauge-box" aria-label="아날로그 속도계">
+    <svg class="gauge-svg" viewBox="0 0 300 300">
+      <defs>
+        <radialGradient id="dialGrad" cx="50%" cy="42%" r="60%">
+          <stop offset="0%" stop-color="var(--dial-bg)" />
+          <stop offset="100%" stop-color="var(--dial-bg2)" />
+        </radialGradient>
+      </defs>
+
+      <!-- 4중 메탈릭 베젤 -->
+      <circle cx="150" cy="150" r="148" fill="var(--bezel-1)" />
+      <circle cx="150" cy="150" r="144" fill="var(--bezel-2)" />
+      <circle cx="150" cy="150" r="141" fill="var(--bezel-3)" />
+      <circle cx="150" cy="150" r="138" fill="var(--bezel-4)" />
+
+      <!-- 다이얼 면 -->
+      <circle cx="150" cy="150" r="136" fill="url(#dialGrad)" />
+      <circle cx="150" cy="150" r="108" fill="none" stroke="var(--dial-ring)" stroke-width="1.4" />
+
+      <!-- 눈금 및 숫자 레이어 -->
+      <g id="ticksLayer"></g>
+
+      <!-- 6시 방향 디지털 LCD 창 -->
+      <rect x="80" y="175" width="140" height="64" rx="11" fill="var(--lcd-bg)" stroke="var(--lcd-border)" stroke-width="1.8" />
+      <text id="lcdSpeed" x="150" y="218" class="lcd-speed">0</text>
+      <text x="150" y="233" class="lcd-unit">km/h</text>
+      <text id="lcdSub" x="150" y="252" class="lcd-sub">GPS -- · OFF 0</text>
+
+      <!-- 회전하는 아날로그 바늘 -->
+      <g id="needleGroup" class="needle-group" style="transform: rotate(135deg);">
+        <polygon points="150,20 156,150 150,176 144,150" fill="var(--needle)" />
+      </g>
+
+      <!-- 중앙 허브 캡 -->
+      <circle cx="150" cy="150" r="14" fill="var(--cap-bg)" stroke="var(--cap-rim)" stroke-width="2" />
+      <circle cx="150" cy="150" r="5" fill="var(--cap-rim)" opacity="0.55" />
+    </svg>
+  </section>
+
+  <section class="side-panel">
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-label">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-timer"></use></svg>
+          <span>주행 시간</span>
+        </div>
+        <div id="elapsedVal" class="metric-value">00:00:00</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+          <span>GPS 정확도</span>
+        </div>
+        <div class="metric-value acc-badge">
+          <span id="accVal">-- m</span>
+          <span id="accPill" class="acc-pill">대기</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="offset-card">
+      <div class="offset-info">
+        <div class="offset-title">속도 오프셋 (보정)</div>
+        <div class="offset-desc">주행 중에만 적용 · 탭하면 0 초기화</div>
+      </div>
+      <div class="offset-controls">
+        <button id="offsetMinus" class="step-btn" type="button" aria-label="오프셋 1 감소">-1</button>
+        <button id="offsetReset" class="offset-val-btn" type="button" title="0으로 초기화">0</button>
+        <button id="offsetPlus" class="step-btn" type="button" aria-label="오프셋 1 증가">+1</button>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <button id="toggleBtn" class="main-btn" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+        <span id="toggleText">측정 시작</span>
+      </button>
+      <button id="resetBtn" class="reset-btn" type="button" aria-label="주행 시간 초기화" title="주행 시간 초기화">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+      </button>
+    </div>
+
+    <div id="noticeLine" class="notice-line">시작을 누르면 GPS 위치 권한을 요청합니다.</div>
+  </section>
+</main>
+
+<!-- 10종 테마 선택 시트 -->
+<div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="클러스터 테마 선택">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">클러스터 테마 (10종)</div>
+      <button id="sheetClose" class="sheet-close" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+    <div id="themeGrid" class="theme-grid"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MAX_SPEED = 200;
+  const CX = 150, CY = 150, R_DIAL = 132;
+  const START_DEG = 135; // 7시 반 방향 (0 km/h)
+  const SWEEP_DEG = 270; // 4시 반 방향 (200 km/h)
+
+  const OFFSET_KEY = "ex30_speed_offset";
+  const THEME_KEY = "ex30_cluster_skin";
+
+  const THEMES = [
+    {
+      id: "volvo-r", name: "볼보 R-Design",
+      vars: {
+        "--bg": "#0A0E16", "--panel": "#131924", "--btn-bg": "#1B2333",
+        "--bezel-1": "#AEB8C6", "--bezel-2": "#687382", "--bezel-3": "#D2DAE4", "--bezel-4": "#2E3642",
+        "--dial-bg": "#133C82", "--dial-bg2": "#0A2048", "--dial-ring": "rgba(130,185,255,0.35)",
+        "--tick-major": "#F5F8FF", "--tick-minor": "rgba(175,210,255,0.7)", "--dial-num": "#F5F8FF",
+        "--needle": "#FF4E2A", "--cap-bg": "#202A3A", "--cap-rim": "#BEC8D7",
+        "--lcd-bg": "#08132B", "--lcd-border": "#467DCD", "--lcd-fg": "#7DDAFF", "--lcd-unit": "#96BEEB",
+        "--accent": "#38BDF8", "--btn-primary": "#1676D2"
+      }
+    },
+    {
+      id: "porsche-911", name: "포르쉐 911",
+      vars: {
+        "--bg": "#090A0D", "--panel": "#14161C", "--btn-bg": "#1F232C",
+        "--bezel-1": "#585D68", "--bezel-2": "#2D3038", "--bezel-3": "#7C8391", "--bezel-4": "#17191E",
+        "--dial-bg": "#181A20", "--dial-bg2": "#0C0D11", "--dial-ring": "rgba(255,255,255,0.14)",
+        "--tick-major": "#F5F5F7", "--tick-minor": "rgba(210,214,222,0.55)", "--dial-num": "#F5F5F7",
+        "--needle": "#FF6218", "--cap-bg": "#121317", "--cap-rim": "#656B78",
+        "--lcd-bg": "#1B1005", "--lcd-border": "#A25B18", "--lcd-fg": "#FFB02E", "--lcd-unit": "#D68A2D",
+        "--accent": "#FF9128", "--btn-primary": "#D44D16"
+      }
+    },
+    {
+      id: "benz-classic", name: "벤츠 클래식",
+      vars: {
+        "--bg": "#0E1117", "--panel": "#161B24", "--btn-bg": "#202734",
+        "--bezel-1": "#D7DCE2", "--bezel-2": "#848C98", "--bezel-3": "#ECEFF3", "--bezel-4": "#4A505A",
+        "--dial-bg": "#ECEFF2", "--dial-bg2": "#D1D6DC", "--dial-ring": "rgba(30,40,55,0.22)",
+        "--tick-major": "#151920", "--tick-minor": "rgba(45,52,64,0.58)", "--dial-num": "#151920",
+        "--needle": "#D82B24", "--cap-bg": "#C2C9D4", "--cap-rim": "#767F8D",
+        "--lcd-bg": "#12161D", "--lcd-border": "#7A8494", "--lcd-fg": "#F5F8FF", "--lcd-unit": "#A8B3C5",
+        "--accent": "#E2E8F0", "--btn-primary": "#334155"
+      }
+    },
+    {
+      id: "bmw-m", name: "BMW M 스포트",
+      vars: {
+        "--bg": "#090B10", "--panel": "#13161E", "--btn-bg": "#1D212C",
+        "--bezel-1": "#7A828F", "--bezel-2": "#3E434D", "--bezel-3": "#A2AAB8", "--bezel-4": "#1D2028",
+        "--dial-bg": "#171A21", "--dial-bg2": "#0B0D12", "--dial-ring": "rgba(255,105,30,0.28)",
+        "--tick-major": "#F8FAFC", "--tick-minor": "rgba(255,140,65,0.65)", "--dial-num": "#FF8C3B",
+        "--needle": "#EF2B2D", "--cap-bg": "#16181F", "--cap-rim": "#767E8D",
+        "--lcd-bg": "#1D0C06", "--lcd-border": "#B8421B", "--lcd-fg": "#FF7629", "--lcd-unit": "#E06D3B",
+        "--accent": "#FF7629", "--btn-primary": "#C92A2A"
+      }
+    },
+    {
+      id: "audi-rs", name: "아우디 RS",
+      vars: {
+        "--bg": "#0A0C10", "--panel": "#151820", "--btn-bg": "#202531",
+        "--bezel-1": "#8D95A2", "--bezel-2": "#484E59", "--bezel-3": "#B5BDC9", "--bezel-4": "#22262E",
+        "--dial-bg": "#1C2029", "--dial-bg2": "#0F1218", "--dial-ring": "rgba(239,68,68,0.3)",
+        "--tick-major": "#F8FAFC", "--tick-minor": "rgba(180,190,206,0.55)", "--dial-num": "#F8FAFC",
+        "--needle": "#F43F5E", "--cap-bg": "#1B1F28", "--cap-rim": "#8A92A0",
+        "--lcd-bg": "#13090D", "--lcd-border": "#BE123C", "--lcd-fg": "#FB7185", "--lcd-unit": "#FDA4AF",
+        "--accent": "#FB7185", "--btn-primary": "#E11D48"
+      }
+    },
+    {
+      id: "ferrari-giallo", name: "페라리 옐로우",
+      vars: {
+        "--bg": "#110E0A", "--panel": "#1B1712", "--btn-bg": "#28221A",
+        "--bezel-1": "#D0D4DC", "--bezel-2": "#747982", "--bezel-3": "#ECEFF4", "--bezel-4": "#3A3D44",
+        "--dial-bg": "#FACC15", "--dial-bg2": "#CA9A04", "--dial-ring": "rgba(20,20,20,0.22)",
+        "--tick-major": "#111111", "--tick-minor": "rgba(25,25,25,0.58)", "--dial-num": "#111111",
+        "--needle": "#DC2626", "--cap-bg": "#1F2024", "--cap-rim": "#9CA3AF",
+        "--lcd-bg": "#15130E", "--lcd-border": "#713F12", "--lcd-fg": "#FDE047", "--lcd-unit": "#CA8A04",
+        "--accent": "#FACC15", "--btn-primary": "#DC2626"
+      }
+    },
+    {
+      id: "aston-green", name: "애스턴 브리티시",
+      vars: {
+        "--bg": "#07100C", "--panel": "#0E1B15", "--btn-bg": "#172A21",
+        "--bezel-1": "#C2C8C4", "--bezel-2": "#6B736E", "--bezel-3": "#E0E6E2", "--bezel-4": "#2B332E",
+        "--dial-bg": "#0C3B28", "--dial-bg2": "#052015", "--dial-ring": "rgba(212,186,120,0.32)",
+        "--tick-major": "#F7F3E3", "--tick-minor": "rgba(220,210,175,0.65)", "--dial-num": "#F7F3E3",
+        "--needle": "#F59E0B", "--cap-bg": "#13261D", "--cap-rim": "#B5A882",
+        "--lcd-bg": "#061710", "--lcd-border": "#2D7A58", "--lcd-fg": "#6EE7B7", "--lcd-unit": "#A7F3D0",
+        "--accent": "#34D399", "--btn-primary": "#059669"
+      }
+    },
+    {
+      id: "mini-cream", name: "미니 클래식 크림",
+      vars: {
+        "--bg": "#13110E", "--panel": "#1E1B16", "--btn-bg": "#2B261F",
+        "--bezel-1": "#D8D3C8", "--bezel-2": "#8A8375", "--bezel-3": "#F0ECE2", "--bezel-4": "#4B463C",
+        "--dial-bg": "#F5EFE0", "--dial-bg2": "#DED4BE", "--dial-ring": "rgba(75,60,40,0.22)",
+        "--tick-major": "#262018", "--tick-minor": "rgba(85,72,56,0.55)", "--dial-num": "#262018",
+        "--needle": "#C83228", "--cap-bg": "#C8BEA8", "--cap-rim": "#7A705E",
+        "--lcd-bg": "#1F1A14", "--lcd-border": "#8C7B62", "--lcd-fg": "#FBBF24", "--lcd-unit": "#D6B06A",
+        "--accent": "#F59E0B", "--btn-primary": "#B45309"
+      }
+    },
+    {
+      id: "polestar-gold", name: "폴스타 다크골드",
+      vars: {
+        "--bg": "#0B0C0E", "--panel": "#14161A", "--btn-bg": "#1E2228",
+        "--bezel-1": "#545861", "--bezel-2": "#2A2D33", "--bezel-3": "#727884", "--bezel-4": "#17191D",
+        "--dial-bg": "#17191D", "--dial-bg2": "#0D0E11", "--dial-ring": "rgba(234,179,8,0.28)",
+        "--tick-major": "#F3F4F6", "--tick-minor": "rgba(180,186,196,0.52)", "--dial-num": "#F3F4F6",
+        "--needle": "#EAB308", "--cap-bg": "#1A1C21", "--cap-rim": "#CA8A04",
+        "--lcd-bg": "#121316", "--lcd-border": "#A16207", "--lcd-fg": "#FDE047", "--lcd-unit": "#D4D4D8",
+        "--accent": "#EAB308", "--btn-primary": "#CA8A04"
+      }
+    },
+    {
+      id: "lambo-neon", name: "람보르기니 네온",
+      vars: {
+        "--bg": "#080A09", "--panel": "#101513", "--btn-bg": "#19221E",
+        "--bezel-1": "#4B524E", "--bezel-2": "#242826", "--bezel-3": "#6D7872", "--bezel-4": "#141816",
+        "--dial-bg": "#121714", "--dial-bg2": "#080B09", "--dial-ring": "rgba(163,230,53,0.32)",
+        "--tick-major": "#ECFCCB", "--tick-minor": "rgba(163,230,53,0.65)", "--dial-num": "#D9F99D",
+        "--needle": "#A3E635", "--cap-bg": "#141A16", "--cap-rim": "#84CC16",
+        "--lcd-bg": "#0B1209", "--lcd-border": "#65A30D", "--lcd-fg": "#BEF264", "--lcd-unit": "#A3E635",
+        "--accent": "#A3E635", "--btn-primary": "#65A30D"
+      }
+    }
+  ];
+
+  let offset = parseInt(localStorage.getItem(OFFSET_KEY) || "0", 10);
+  if (Number.isNaN(offset)) offset = 0;
+
+  let currentThemeId = localStorage.getItem(THEME_KEY) || "volvo-r";
+  if (!THEMES.some((t) => t.id === currentThemeId)) currentThemeId = "volvo-r";
+
+  let isRunning = false;
+  let watchId = null;
+  let timerId = null;
+  let pollId = null;
+  let pollInFlight = false;
+  let elapsedMs = 0;
+  let lastTickTs = null;
+  let lastGpsTs = 0;
+  let lastPosTimestamp = 0;
+  let lastRawKmh = null;
+  let smoothedKmh = 0;
+  let prevPos = null;
+
+  // Wake Lock & 60Hz IMU + 1Hz GPS 퓨전 상태
+  let wakeLock = null;
+  let wakeActive = false;
+  let imuState = "wait"; // "wait" | "active" | "denied" | "unsupported"
+  let imuListenerBound = false;
+  let lastImuTs = 0;
+  let fusedMps = 0;
+  let lastRenderTs = 0;
+  let prevGpsMps = null;
+  let prevGpsVelTs = 0;
+  let fwdVec = null; // 학습된 차량 전방 단위벡터 {x, y, z}
+  let recentAccel = { x: 0, y: 0, z: 0, ts: 0 };
+
+  const $ = (id) => document.getElementById(id);
+  const statusDot = $("statusDot");
+  const themeBtn = $("themeBtn");
+  const themeName = $("themeName");
+  const ticksLayer = $("ticksLayer");
+  const needleGroup = $("needleGroup");
+  const lcdSpeed = $("lcdSpeed");
+  const lcdSub = $("lcdSub");
+  const elapsedVal = $("elapsedVal");
+  const accVal = $("accVal");
+  const accPill = $("accPill");
+  const offsetReset = $("offsetReset");
+  const toggleBtn = $("toggleBtn");
+  const toggleText = $("toggleText");
+  const noticeLine = $("noticeLine");
+  const sheetBackdrop = $("sheetBackdrop");
+  const themeGrid = $("themeGrid");
+
+  function polar(cx, cy, r, deg) {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function buildDial() {
+    for (let v = 0; v <= MAX_SPEED; v += 5) {
+      const deg = START_DEG + SWEEP_DEG * (v / MAX_SPEED);
+      const isMajor = v % 20 === 0;
+      const isMid = v % 10 === 0;
+      const p1 = polar(CX, CY, R_DIAL - 2, deg);
+      const p2 = polar(CX, CY, R_DIAL - (isMajor ? 14 : (isMid ? 9 : 5)), deg);
+
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", p1.x.toFixed(1));
+      line.setAttribute("y1", p1.y.toFixed(1));
+      line.setAttribute("x2", p2.x.toFixed(1));
+      line.setAttribute("y2", p2.y.toFixed(1));
+      line.setAttribute("stroke", isMajor ? "var(--tick-major)" : "var(--tick-minor)");
+      line.setAttribute("stroke-width", isMajor ? "3.4" : (isMid ? "2.0" : "1.2"));
+      line.setAttribute("stroke-linecap", "round");
+      ticksLayer.appendChild(line);
+
+      if (isMajor) {
+        const pt = polar(CX, CY, R_DIAL - 28, deg);
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", pt.x.toFixed(1));
+        txt.setAttribute("y", pt.y.toFixed(1));
+        txt.setAttribute("class", "tick-label");
+        txt.textContent = v;
+        ticksLayer.appendChild(txt);
+      }
+    }
+  }
+
+  function applyTheme(themeId) {
+    const t = THEMES.find((x) => x.id === themeId) || THEMES[0];
+    currentThemeId = t.id;
+    localStorage.setItem(THEME_KEY, t.id);
+    const root = document.documentElement;
+    Object.entries(t.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    themeName.textContent = t.name;
+    renderThemeGrid();
+  }
+
+  function renderThemeGrid() {
+    themeGrid.innerHTML = "";
+    THEMES.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theme-item" + (t.id === currentThemeId ? " active" : "");
+      const dot = document.createElement("span");
+      dot.className = "theme-dot";
+      dot.style.background = t.vars["--dial-bg"];
+      dot.style.border = `2px solid ${t.vars["--needle"]}`;
+      const label = document.createElement("span");
+      label.textContent = t.name;
+      btn.appendChild(dot);
+      btn.appendChild(label);
+      btn.addEventListener("click", () => {
+        applyTheme(t.id);
+        sheetBackdrop.classList.remove("open");
+      });
+      themeGrid.appendChild(btn);
+    });
+  }
+
+  function renderOffset() {
+    offsetReset.textContent = offset > 0 ? `+${offset}` : `${offset}`;
+  }
+
+  function formatElapsed(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+
+  function setNeedle(kmh) {
+    const clamped = Math.max(0, Math.min(MAX_SPEED, kmh));
+    // SVG 기본 바늘이 12시 방향(270deg)을 향하므로 0km/h(135deg)는 -135deg 회전, 200km/h는 +135deg 회전
+    const rot = -135 + SWEEP_DEG * (clamped / MAX_SPEED);
+    needleGroup.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+  }
+
+  function renderSpeed(rawKmh) {
+    lastRawKmh = rawKmh;
+    const offStr = offset > 0 ? `+${offset}` : `${offset}`;
+    if (rawKmh === null) {
+      lcdSpeed.textContent = "0";
+      lcdSub.textContent = `GPS -- · OFF ${offStr}`;
+      setNeedle(0);
+      return;
+    }
+
+    const roundedRaw = Math.round(rawKmh);
+    const displayKmh = rawKmh < 1.2 ? 0 : Math.max(0, Math.round(rawKmh + offset));
+    lcdSpeed.textContent = String(displayKmh);
+    lcdSub.textContent = `GPS ${roundedRaw} · OFF ${offStr}`;
+    setNeedle(displayKmh);
+  }
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R_EARTH = 6371000;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R_EARTH * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function onPosition(pos) {
+    const { latitude, longitude, accuracy, speed } = pos.coords;
+    const ts = pos.timestamp || Date.now();
+    if (ts && ts === lastPosTimestamp) return;
+    lastPosTimestamp = ts;
+
+    const nowMs = Date.now();
+    const intervalSec = lastGpsTs ? ((nowMs - lastGpsTs) / 1000).toFixed(1) : null;
+    lastGpsTs = nowMs;
+
+    if (typeof accuracy === "number" && !Number.isNaN(accuracy)) {
+      const m = Math.round(accuracy);
+      accVal.textContent = `±${m} m`;
+      accPill.className = "acc-pill " + (m <= 15 ? "good" : m <= 35 ? "mid" : "poor");
+      accPill.textContent = m <= 15 ? "양호" : m <= 35 ? "보통" : "약함";
+    }
+
+    let instantKmh = null;
+    if (typeof speed === "number" && !Number.isNaN(speed) && speed >= 0) {
+      instantKmh = speed * 3.6;
+    } else if (prevPos) {
+      const dt = (ts - prevPos.ts) / 1000;
+      if (dt >= 0.4 && dt <= 8 && (accuracy || 999) <= 50) {
+        const dist = haversineMeters(prevPos.lat, prevPos.lon, latitude, longitude);
+        const calc = (dist / dt) * 3.6;
+        if (calc < 250) instantKmh = calc;
+      }
+    }
+    prevPos = { lat: latitude, lon: longitude, ts };
+
+    if (instantKmh !== null) {
+      const gpsMps = instantKmh / 3.6;
+      const nowVelTs = Date.now();
+
+      // GPS 가속 구간에서 차량 전방 축 자동 정렬 학습
+      if (prevGpsMps !== null && prevGpsVelTs > 0) {
+        const dtGps = (nowVelTs - prevGpsVelTs) / 1000;
+        if (dtGps >= 0.4 && dtGps <= 2.5 && nowVelTs - recentAccel.ts < 300) {
+          const dvdt = (gpsMps - prevGpsMps) / dtGps;
+          const aMag = Math.hypot(recentAccel.x, recentAccel.y, recentAccel.z);
+          if (gpsMps > 1.5 && Math.abs(dvdt) > 0.55 && aMag > 0.35) {
+            const sign = dvdt >= 0 ? 1 : -1;
+            const nx = (sign * recentAccel.x) / aMag;
+            const ny = (sign * recentAccel.y) / aMag;
+            const nz = (sign * recentAccel.z) / aMag;
+            if (!fwdVec) {
+              fwdVec = { x: nx, y: ny, z: nz };
+            } else {
+              const bx = fwdVec.x * 0.8 + nx * 0.2;
+              const by = fwdVec.y * 0.8 + ny * 0.2;
+              const bz = fwdVec.z * 0.8 + nz * 0.2;
+              const bLen = Math.hypot(bx, by, bz) || 1;
+              fwdVec = { x: bx / bLen, y: by / bLen, z: bz / bLen };
+            }
+          }
+        }
+      }
+      prevGpsMps = gpsMps;
+      prevGpsVelTs = nowVelTs;
+
+      // 상보 필터 보정: GPS가 들어올 때마다 드리프트 교정
+      if (imuState === "active" && fwdVec) {
+        fusedMps = gpsMps < 0.35 ? 0 : fusedMps * 0.22 + gpsMps * 0.78;
+      } else {
+        fusedMps = gpsMps < 0.35 ? 0 : gpsMps;
+      }
+      smoothedKmh = fusedMps * 3.6;
+      if (smoothedKmh < 1.2) smoothedKmh = 0;
+      statusDot.className = "status-dot live";
+      renderSpeed(smoothedKmh);
+    }
+
+    const wakeStr = wakeActive ? "화면유지 ON" : "화면유지 OFF";
+    const imuStr =
+      imuState === "active"
+        ? (fwdVec ? "IMU+GPS 퓨전" : "IMU 정렬 중")
+        : imuState === "denied"
+          ? "IMU 거부"
+          : "GPS 단독";
+    noticeLine.className = "notice-line";
+    noticeLine.textContent = intervalSec
+      ? `${imuStr} (${intervalSec}초) · ${wakeStr}`
+      : `${imuStr} · ${wakeStr}`;
+  }
+
+  function onDeviceMotion(e) {
+    if (!isRunning) return;
+    const acc = e.acceleration;
+    if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+    const now = performance.now();
+    recentAccel = { x: acc.x, y: acc.y, z: acc.z, ts: Date.now() };
+    if (!lastImuTs) {
+      lastImuTs = now;
+      return;
+    }
+    const dt = Math.min(0.1, (now - lastImuTs) / 1000);
+    lastImuTs = now;
+
+    if (!fwdVec) return;
+    const fwdAccel = acc.x * fwdVec.x + acc.y * fwdVec.y + acc.z * fwdVec.z;
+    // 미세 진동 노이즈 데드밴드
+    const cleanAccel = Math.abs(fwdAccel) < 0.18 ? 0 : fwdAccel;
+    fusedMps = Math.max(0, fusedMps + cleanAccel * dt);
+
+    // 15Hz(약 66ms) 간격으로 부드럽게 바늘/숫자 갱신
+    if (now - lastRenderTs >= 65) {
+      lastRenderTs = now;
+      const kmh = fusedMps * 3.6;
+      smoothedKmh = kmh < 1.2 ? 0 : kmh;
+      renderSpeed(smoothedKmh);
+    }
+  }
+
+  async function requestImu() {
+    if (typeof DeviceMotionEvent === "undefined") {
+      imuState = "unsupported";
+      return;
+    }
+    try {
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== "granted") {
+          imuState = "denied";
+          return;
+        }
+      }
+      if (!imuListenerBound) {
+        window.addEventListener("devicemotion", onDeviceMotion);
+        imuListenerBound = true;
+      }
+      imuState = "active";
+      lastImuTs = 0;
+    } catch (_) {
+      imuState = "denied";
+    }
+  }
+
+  async function acquireWakeLock() {
+    if (!("wakeLock" in navigator)) {
+      wakeActive = false;
+      return;
+    }
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeActive = true;
+      wakeLock.addEventListener("release", () => {
+        wakeActive = false;
+      });
+    } catch (_) {
+      wakeActive = false;
+    }
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      try { wakeLock.release(); } catch (_) {}
+      wakeLock = null;
+    }
+    wakeActive = false;
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && isRunning) {
+      acquireWakeLock();
+    }
+  });
+
+  function onPositionError(err) {
+    statusDot.className = "status-dot error";
+    noticeLine.className = "notice-line err";
+    if (err.code === 1) {
+      noticeLine.textContent = "위치 권한이 거부되었습니다. 다시 시작해 허용해 주세요.";
+      stopTracking(true);
+    } else if (err.code === 2) {
+      noticeLine.textContent = "GPS 신호를 잡지 못했습니다. 실외/창가에서 다시 시도해 주세요.";
+    } else {
+      noticeLine.textContent = "GPS 응답 대기 중입니다...";
+    }
+  }
+
+  function startTracking() {
+    if (!("geolocation" in navigator)) {
+      noticeLine.className = "notice-line err";
+      noticeLine.textContent = "이 기기에서는 GPS를 사용할 수 없습니다.";
+      return;
+    }
+    isRunning = true;
+    prevPos = null;
+    prevGpsMps = null;
+    prevGpsVelTs = 0;
+    lastImuTs = 0;
+    lastGpsTs = Date.now();
+    lastPosTimestamp = 0;
+    lastTickTs = Date.now();
+    statusDot.className = "status-dot live";
+    toggleBtn.classList.add("running");
+    toggleBtn.querySelector("use").setAttribute("href", "#glyph-pause");
+    toggleText.textContent = "일시정지";
+    noticeLine.className = "notice-line";
+    noticeLine.textContent = "GPS · IMU · 화면유지 초기화 중...";
+
+    acquireWakeLock();
+    requestImu();
+
+    timerId = setInterval(() => {
+      const now = Date.now();
+      elapsedMs += now - lastTickTs;
+      lastTickTs = now;
+      elapsedVal.textContent = formatElapsed(elapsedMs);
+    }, 500);
+
+    watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 5000
+    });
+
+    pollId = setInterval(() => {
+      if (!isRunning || pollInFlight) return;
+      if (Date.now() - lastGpsTs < 800) return;
+      pollInFlight = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pollInFlight = false;
+          if (isRunning) onPosition(pos);
+        },
+        () => {
+          pollInFlight = false;
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 3000 }
+      );
+    }, 600);
+  }
+
+  function stopTracking(keepError) {
+    isRunning = false;
+    pollInFlight = false;
+    releaseWakeLock();
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    if (pollId !== null) {
+      clearInterval(pollId);
+      pollId = null;
+    }
+    if (!keepError) {
+      statusDot.className = elapsedMs > 0 ? "status-dot paused" : "status-dot";
+      noticeLine.className = "notice-line";
+      noticeLine.textContent = "일시정지됨 · 다시 누르면 측정을 이어갑니다.";
+    }
+    toggleBtn.classList.remove("running");
+    toggleBtn.querySelector("use").setAttribute("href", "#glyph-play");
+    toggleText.textContent = "측정 시작";
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (isRunning) stopTracking(false);
+    else startTracking();
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    elapsedMs = 0;
+    lastTickTs = isRunning ? Date.now() : null;
+    elapsedVal.textContent = "00:00:00";
+    if (!isRunning) {
+      statusDot.className = "status-dot";
+      smoothedKmh = 0;
+      renderSpeed(null);
+      accVal.textContent = "-- m";
+      accPill.className = "acc-pill";
+      accPill.textContent = "대기";
+      noticeLine.className = "notice-line";
+      noticeLine.textContent = "초기화됨 · 시작을 누르면 측정을 시작합니다.";
+    }
+  });
+
+  $("offsetMinus").addEventListener("click", () => {
+    offset = Math.max(-20, offset - 1);
+    localStorage.setItem(OFFSET_KEY, String(offset));
+    renderOffset();
+    renderSpeed(lastRawKmh);
+  });
+
+  $("offsetPlus").addEventListener("click", () => {
+    offset = Math.min(20, offset + 1);
+    localStorage.setItem(OFFSET_KEY, String(offset));
+    renderOffset();
+    renderSpeed(lastRawKmh);
+  });
+
+  offsetReset.addEventListener("click", () => {
+    offset = 0;
+    localStorage.setItem(OFFSET_KEY, "0");
+    renderOffset();
+    renderSpeed(lastRawKmh);
+  });
+
+  themeBtn.addEventListener("click", () => sheetBackdrop.classList.add("open"));
+  $("sheetClose").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
+  sheetBackdrop.addEventListener("click", (e) => {
+    if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
+  });
+
+  // 초기화
+  buildDial();
+  applyTheme(currentThemeId);
+  renderOffset();
+  setNeedle(0);
+})();
+</script>
+</body>
+</html>
