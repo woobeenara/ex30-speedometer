@@ -1306,7 +1306,7 @@ body {
             <span id="volvoSpeed" class="volvo-speed">0</span>
             <span class="volvo-unit">km/h</span>
             <div class="volvo-center-meta">
-              <span id="volvoTripKm">0.0 km</span>
+              <span id="volvoRaw">GPS --</span>
               <span id="volvoOff" class="volvo-meta-sub">OFF 0</span>
             </div>
           </div>
@@ -1353,17 +1353,12 @@ body {
         <div class="volvo-bottom-bar">
           <div class="volvo-bottom-left">
             <span id="volvoClock">--:--</span>
-            <span id="volvoRaw">GPS --</span>
           </div>
           <div class="volvo-bottom-center">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
+            <span id="volvoTripKm">0.0 km</span>
           </div>
           <div class="volvo-bottom-right">
-            <span id="volvoGearText">P</span>
-            <span>LTE</span>
+            <span id="volvoTripMeta">최고 0 · 평균 0</span>
           </div>
         </div>
       </div>
@@ -1718,7 +1713,7 @@ body {
   const volvoTripKm = $("volvoTripKm");
   const volvoClock = $("volvoClock");
   const volvoPilotBadge = $("volvoPilotBadge");
-  const volvoGearText = $("volvoGearText");
+  const volvoTripMeta = $("volvoTripMeta");
   const bmwSpeed = $("bmwSpeed");
   const bmwSpeedArc = $("bmwSpeedArc");
   const bmwPowerArc = $("bmwPowerArc");
@@ -1858,7 +1853,7 @@ body {
     volvoGearD.classList.toggle("active", isDrive);
     volvoGearD.classList.toggle("d", isDrive);
     if (volvoPilotBadge) volvoPilotBadge.classList.toggle("active", isDrive);
-    if (volvoGearText) volvoGearText.textContent = currentGear;
+    
     volvoGearR.style.color = isRev ? "#DC2626" : "";
     volvoReady.textContent = isRev ? "REVERSE" : (isDrive ? "DRIVE" : "READY");
     volvoReady.className = "volvo-ready" + (isDrive ? " driving" : "");
@@ -1930,7 +1925,7 @@ body {
     volvoSpeed.textContent = String(displayKmh);
     volvoRaw.textContent = `GPS ${roundedRaw}`;
     if (volvoTopRef) volvoTopRef.textContent = maxKmh > 0 ? String(maxKmh) : String(roundedRaw);
-    if (volvoTripKm) volvoTripKm.textContent = `${(tripDistanceMeters / 1000).toFixed(1)} km`;
+    if (volvoTripKm) volvoTripKm.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
     volvoOff.textContent = `OFF ${offStr}`;
     bmwSpeed.textContent = String(displayKmh);
     const spdRatio = Math.min(1, displayKmh / MAX_SPEED);
@@ -2368,6 +2363,8 @@ body {
     distVal.textContent = `${km.toFixed(1)} km`;
     const avg = elapsedMs >= 5000 ? Math.round(km / (elapsedMs / 3600000)) : 0;
     speedStatsVal.textContent = `${maxKmh} / ${avg}`;
+    if (volvoTripKm) volvoTripKm.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
+    if (volvoTripMeta) volvoTripMeta.textContent = `최고 ${maxKmh} · 평균 ${avg}`;
   }
 
   let toastTimer = null;
