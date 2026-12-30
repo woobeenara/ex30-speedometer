@@ -815,12 +815,43 @@ body {
 }
 .volvo-speed {
   font-family: "Pretendard", -apple-system, sans-serif;
-  font-size: 94px;
+  font-size: 118px;
   font-weight: 400;
-  line-height: 0.92;
+  line-height: 0.9;
   color: #11161C;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
+}
+@keyframes ex30CarBounce {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.8px); }
+}
+@keyframes ex30LaneFlowFwd {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 28; }
+}
+@keyframes ex30LaneFlowRev {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -28; }
+}
+.volvo-road-svg.is-driving #ex30CarGroup {
+  animation: ex30CarBounce 0.7s ease-in-out infinite;
+}
+.volvo-road-svg.is-driving .ex30-lane-dash {
+  animation: ex30LaneFlowFwd var(--lane-dur, 0.9s) linear infinite;
+}
+.volvo-road-svg.is-reversing .ex30-lane-dash {
+  animation: ex30LaneFlowRev var(--lane-dur, 1.2s) linear infinite;
+}
+.volvo-road-svg.is-braking #ex30TailLeft,
+.volvo-road-svg.is-braking #ex30TailRight {
+  stroke: #FF2E2E;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 4px rgba(255, 46, 46, 0.9));
+}
+.volvo-road-svg.is-braking #ex30TailBar {
+  stroke: rgba(255, 46, 46, 0.95);
+  stroke-width: 2.2;
 }
 .volvo-unit {
   font-size: 15px;
@@ -1271,9 +1302,9 @@ body {
 
       <!-- 중앙 디지털 정보 -->
       <text id="digTopLabel" x="150" y="92" class="dig-top-label">TAYCAN SPORT</text>
-      <text id="digSpeed" x="150" y="170" class="dig-main-speed">0</text>
-      <text x="150" y="198" class="dig-main-unit">km/h</text>
-      <text id="digBottomSub" x="150" y="254" class="dig-bottom-sub">GPS -- · OFF 0</text>
+      <text id="digSpeed" x="150" y="178" class="dig-main-speed">0</text>
+      <text x="150" y="208" class="dig-main-unit">km/h</text>
+      <text id="digBottomSub" x="150" y="254" class="dig-bottom-sub">P · READY</text>
     </svg>
 
     <div id="volvoPanel" class="volvo-panel" aria-label="볼보 EX30 디지털 클러스터">
@@ -1305,15 +1336,12 @@ body {
             <span id="volvoTopRef" class="volvo-top-ref">--</span>
             <span id="volvoSpeed" class="volvo-speed">0</span>
             <span class="volvo-unit">km/h</span>
-            <div class="volvo-center-meta">
-              <span id="volvoRaw">GPS --</span>
-              <span id="volvoOff" class="volvo-meta-sub">OFF 0</span>
-            </div>
+
           </div>
 
           <div class="volvo-road-col">
             <span id="volvoReady" class="volvo-ready">READY</span>
-            <svg class="volvo-road-svg" viewBox="0 0 120 170" aria-hidden="true">
+            <svg id="volvoRoadSvg" class="volvo-road-svg" viewBox="0 0 120 170" aria-hidden="true">
               <defs>
                 <linearGradient id="ex30LaneGrad" x1="0" y1="1" x2="0" y2="0">
                   <stop offset="0%" stop-color="#1E9E55" stop-opacity="0.92"/>
@@ -1325,27 +1353,31 @@ body {
                   <stop offset="100%" stop-color="#1F242B"/>
                 </linearGradient>
               </defs>
-              <!-- 좌우 원근 차선 -->
-              <line x1="12" y1="166" x2="48" y2="34" stroke="rgba(100,116,139,0.52)" stroke-width="1.6"/>
-              <line x1="108" y1="166" x2="72" y2="34" stroke="rgba(100,116,139,0.52)" stroke-width="1.6"/>
+              <!-- 좌우 원근 차선 (흐르는 점선) -->
+              <line x1="12" y1="166" x2="48" y2="34" stroke="rgba(100,116,139,0.28)" stroke-width="1.4"/>
+              <line x1="108" y1="166" x2="72" y2="34" stroke="rgba(100,116,139,0.28)" stroke-width="1.4"/>
+              <line class="ex30-lane-dash" x1="48" y1="34" x2="12" y2="166" stroke="rgba(148,163,184,0.85)" stroke-width="1.8" stroke-dasharray="14 14"/>
+              <line class="ex30-lane-dash" x1="72" y1="34" x2="108" y2="166" stroke="rgba(148,163,184,0.85)" stroke-width="1.8" stroke-dasharray="14 14"/>
               <!-- 초록 차선 중앙 카펫 -->
               <polygon points="18,166 102,166 72,54 48,54" fill="url(#ex30LaneGrad)"/>
-              <!-- 차량 그림자 -->
-              <ellipse cx="60" cy="147" rx="28" ry="6" fill="rgba(0,0,0,0.42)"/>
-              <!-- 볼보 EX30 후면 실루엣 -->
-              <path d="M36 122 L42 99 Q44 93 51 92 L69 92 Q76 93 78 99 L84 122 Z" fill="url(#ex30BodyGrad)"/>
-              <!-- 리어 윈도우 & 루프 스포일러 -->
-              <path d="M44 102 L47 95 L73 95 L76 102 Z" fill="#11161C"/>
-              <rect x="42" y="91" width="36" height="3.2" rx="1.6" fill="#2A3038"/>
-              <!-- 하단 범퍼 -->
-              <rect x="34" y="121" width="52" height="21" rx="6" fill="#2A3038"/>
-              <rect x="38" y="135" width="44" height="7" rx="3" fill="#181C22"/>
-              <!-- ㄷ자 픽셀 테일램프 -->
-              <path d="M37 110 H43 V122 H37" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M83 110 H77 V122 H83" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <line x1="40" y1="124" x2="80" y2="124" stroke="rgba(239,68,68,0.55)" stroke-width="1.4"/>
-              <!-- 번호판 -->
-              <rect x="52" y="128" width="16" height="6" rx="1.5" fill="#CBD5E1"/>
+              <g id="ex30CarGroup">
+                <!-- 차량 그림자 -->
+                <ellipse cx="60" cy="147" rx="28" ry="6" fill="rgba(0,0,0,0.42)"/>
+                <!-- 볼보 EX30 후면 실루엣 -->
+                <path d="M36 122 L42 99 Q44 93 51 92 L69 92 Q76 93 78 99 L84 122 Z" fill="url(#ex30BodyGrad)"/>
+                <!-- 리어 윈도우 & 루프 스포일러 -->
+                <path d="M44 102 L47 95 L73 95 L76 102 Z" fill="#11161C"/>
+                <rect x="42" y="91" width="36" height="3.2" rx="1.6" fill="#2A3038"/>
+                <!-- 하단 범퍼 -->
+                <rect x="34" y="121" width="52" height="21" rx="6" fill="#2A3038"/>
+                <rect x="38" y="135" width="44" height="7" rx="3" fill="#181C22"/>
+                <!-- ㄷ자 픽셀 테일램프 -->
+                <path id="ex30TailLeft" d="M37 110 H43 V122 H37" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path id="ex30TailRight" d="M83 110 H77 V122 H83" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <line id="ex30TailBar" x1="40" y1="124" x2="80" y2="124" stroke="rgba(239,68,68,0.55)" stroke-width="1.4"/>
+                <!-- 번호판 -->
+                <rect x="52" y="128" width="16" height="6" rx="1.5" fill="#CBD5E1"/>
+              </g>
             </svg>
           </div>
         </div>
@@ -1388,9 +1420,9 @@ body {
         <text x="180" y="34" text-anchor="middle" fill="#38BDF8" font-size="10" font-weight="800" letter-spacing="2.2">BMW iDRIVE 8</text>
         <text x="58" y="182" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">SPEED</text>
         <text x="302" y="182" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">ePOWER</text>
-        <text id="bmwSpeed" x="180" y="114" text-anchor="middle" fill="#F8FAFC" font-size="74" font-weight="700" font-family="Pretendard, sans-serif">0</text>
-        <text x="180" y="138" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700">km/h</text>
-        <text id="bmwBottomSub" x="180" y="168" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">P · GPS -- · OFF 0</text>
+        <text id="bmwSpeed" x="180" y="118" text-anchor="middle" fill="#F8FAFC" font-size="86" font-weight="700" font-family="Pretendard, sans-serif">0</text>
+        <text x="180" y="142" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700">km/h</text>
+        <text id="bmwBottomSub" x="180" y="168" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">P · READY</text>
       </svg>
     </div>
 
@@ -1420,7 +1452,7 @@ body {
           </div>
         </div>
         <div class="ioniq-footer">
-          <span id="ioniqMeta">GPS -- · OFF 0</span>
+          <span id="ioniqMeta">0.0 km</span>
           <span id="ioniqGearPill" class="ioniq-gear-pill">P · READY</span>
         </div>
       </div>
@@ -1654,7 +1686,7 @@ body {
   let lastImuAccelTs = 0;
   let currentGear = "P";
   let stoppedSinceTs = null;
-  const PARK_HOLD_MS = 30000;
+  const PARK_HOLD_MS = 1500;
 
   // Wake Lock & 60Hz IMU + 1Hz GPS 퓨전 상태
   let wakeLock = null;
@@ -1703,8 +1735,8 @@ body {
   const digBottomSub = $("digBottomSub");
   const volvoReady = $("volvoReady");
   const volvoSpeed = $("volvoSpeed");
-  const volvoRaw = $("volvoRaw");
-  const volvoOff = $("volvoOff");
+  const volvoRoadSvg = $("volvoRoadSvg");
+  
   const volvoPowerFill = $("volvoPowerFill");
   const volvoGearR = $("volvoGearR");
   const volvoGearP = $("volvoGearP");
@@ -1862,8 +1894,8 @@ body {
     ioniqGearPill.style.background = isRev ? "#DC2626" : "";
     const offStr = offset > 0 ? `+${offset}` : `${offset}`;
     const rawStr = lastRawKmh === null ? "--" : String(Math.round(lastRawKmh));
-    bmwBottomSub.textContent = `${currentGear} · GPS ${rawStr} · OFF ${offStr}`;
-    digBottomSub.textContent = `${currentGear} · GPS ${rawStr} · OFF ${offStr}`;
+    bmwBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
+    digBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
   }
 
   function updateVolvoPowerBar(accelMps2) {
@@ -1894,17 +1926,17 @@ body {
     const offStr = offset > 0 ? `+${offset}` : `${offset}`;
     if (rawKmh === null) {
       lcdSpeed.textContent = "0";
-      lcdSub.textContent = `GPS -- · OFF ${offStr}`;
+      lcdSub.textContent = `${currentGear} · 0.0 km`;
       digSpeed.textContent = "0";
-      digBottomSub.textContent = `GPS -- · OFF ${offStr}`;
+      digBottomSub.textContent = `${currentGear} · READY`;
       volvoSpeed.textContent = "0";
-      volvoRaw.textContent = "GPS --";
-      volvoOff.textContent = `OFF ${offStr}`;
+      
+      
       bmwSpeed.textContent = "0";
       bmwSpeedArc.setAttribute("stroke-dashoffset", "162");
       ioniqSpeed.textContent = "0";
       ioniqSpeedFill.style.width = "0%";
-      ioniqMeta.textContent = `GPS -- · OFF ${offStr}`;
+      ioniqMeta.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
       prevSpeedSample = null;
       currentAccelMps2 = 0;
       currentGear = "P";
@@ -1912,6 +1944,9 @@ body {
       if (volvoTopRef) volvoTopRef.textContent = "--";
       updateVolvoPowerBar(0);
       syncVolvoGearUI();
+      if (volvoRoadSvg) {
+        volvoRoadSvg.classList.remove("is-driving", "is-reversing", "is-braking");
+      }
       setNeedle(0);
       return;
     }
@@ -1919,20 +1954,20 @@ body {
     const roundedRaw = Math.round(rawKmh);
     const displayKmh = rawKmh < 1.2 ? 0 : Math.max(0, Math.round(rawKmh + offset));
     lcdSpeed.textContent = String(displayKmh);
-    lcdSub.textContent = `GPS ${roundedRaw} · OFF ${offStr}`;
+    lcdSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
     digSpeed.textContent = String(displayKmh);
-    digBottomSub.textContent = `GPS ${roundedRaw} · OFF ${offStr}`;
+    digBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
     volvoSpeed.textContent = String(displayKmh);
-    volvoRaw.textContent = `GPS ${roundedRaw}`;
+    
     if (volvoTopRef) volvoTopRef.textContent = maxKmh > 0 ? String(maxKmh) : String(roundedRaw);
     if (volvoTripKm) volvoTripKm.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
-    volvoOff.textContent = `OFF ${offStr}`;
+    
     bmwSpeed.textContent = String(displayKmh);
     const spdRatio = Math.min(1, displayKmh / MAX_SPEED);
     bmwSpeedArc.setAttribute("stroke-dashoffset", (162 * (1 - spdRatio)).toFixed(1));
     ioniqSpeed.textContent = String(displayKmh);
     ioniqSpeedFill.style.width = `${Math.round(spdRatio * 100)}%`;
-    ioniqMeta.textContent = `GPS ${roundedRaw} · OFF ${offStr}`;
+    ioniqMeta.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
 
     if (now - lastImuAccelTs > 400 && prevSpeedSample && now > prevSpeedSample.ts) {
       const dt = (now - prevSpeedSample.ts) / 1000;
@@ -1951,9 +1986,9 @@ body {
       if (displayKmh >= 20) {
         currentGear = "D";
       } else if (fwdVec && now - lastImuAccelTs < 800) {
-        if ((currentGear === "P" || currentGear === "R") && currentAccelMps2 < -0.35) {
+        if ((currentGear === "P" || currentGear === "R") && currentAccelMps2 < -0.15) {
           currentGear = "R";
-        } else if (currentAccelMps2 > 0.35) {
+        } else if (currentAccelMps2 > 0.15) {
           currentGear = "D";
         } else if (currentGear === "P") {
           currentGear = "D";
@@ -1973,6 +2008,16 @@ body {
       stoppedSinceTs = null;
     }
     syncVolvoGearUI();
+    if (volvoRoadSvg) {
+      const isMoving = isRunning && displayKmh > 0;
+      volvoRoadSvg.classList.toggle("is-driving", isMoving);
+      volvoRoadSvg.classList.toggle("is-reversing", isMoving && currentGear === "R");
+      volvoRoadSvg.classList.toggle("is-braking", isMoving && currentAccelMps2 < -0.25);
+      if (isMoving) {
+        const dur = Math.max(0.22, Math.min(1.8, 36 / Math.max(8, displayKmh))).toFixed(2) + "s";
+        volvoRoadSvg.style.setProperty("--lane-dur", dur);
+      }
+    }
     setNeedle(displayKmh);
   }
 
