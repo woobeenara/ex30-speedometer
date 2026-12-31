@@ -828,11 +828,11 @@ body {
 }
 @keyframes ex30LaneFlowFwd {
   from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: -28; }
 }
 @keyframes ex30LaneFlowRev {
   from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -28; }
+  to { stroke-dashoffset: 28; }
 }
 #ex30TailLeft, #ex30TailRight {
   transition: opacity 0.14s ease;
@@ -1730,7 +1730,7 @@ body {
     lastAnimTs = ts;
     if (isRunning && latestAnimKmh > 0) {
       const pxPerSec = Math.max(22, Math.min(180, latestAnimKmh * 2.2));
-      const dir = currentGear === "R" ? -1 : 1;
+      const dir = currentGear === "R" ? 1 : -1;
       laneDashOffset = (laneDashOffset + dir * pxPerSec * dt) % 28;
       for (const el of ex30LaneDashes) {
         el.setAttribute("stroke-dashoffset", laneDashOffset.toFixed(1));
