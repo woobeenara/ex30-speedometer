@@ -1201,9 +1201,12 @@ body {
     --ex90-fg: #161A20;
     --ex90-muted: #5B6573;
     --ex90-hairline: rgba(22,26,32,0.10);
-    --ex90-lane-dash: #5D6875;
+    --ex90-lane-dash: #FFFFFF;
     --ex90-lane-solid: rgba(104,114,128,0.38);
-    --ex90-road: rgba(128,138,150,0.20);
+    /* 2027-01-01 가로모드 차도: 세로모드 볼보 녹색길 그라데이션(주간은 밝은 배경에 맞춘 에메랄드) */
+    --ex90-green-1: #16884A; --ex90-green-1a: 0.86;
+    --ex90-green-2: #1FAF58; --ex90-green-2a: 0.60;
+    --ex90-green-3: #22C55E; --ex90-green-3a: 0.02;
     --ex90-track: rgba(96,108,124,0.28);
     --ex90-zero: rgba(22,26,32,0.5);
     --ex90-rail-muted: #727D8B;
@@ -1221,7 +1224,10 @@ body {
     --ex90-hairline: rgba(255,255,255,0.09);
     --ex90-lane-dash: #DCE4EE;
     --ex90-lane-solid: rgba(196,208,222,0.22);
-    --ex90-road: rgba(255,255,255,0.05);
+    /* 야간: 세로모드와 동일한 선명한 볼보 에메랄드/그린 */
+    --ex90-green-1: #1E9E55; --ex90-green-1a: 0.92;
+    --ex90-green-2: #22C55E; --ex90-green-2a: 0.55;
+    --ex90-green-3: #22C55E; --ex90-green-3a: 0.02;
     --ex90-track: rgba(200,210,222,0.2);
     --ex90-zero: rgba(248,250,252,0.45);
     --ex90-rail-muted: #7A8796;
@@ -1231,7 +1237,9 @@ body {
     color: var(--ex90-fg);
   }
   .ex90-stop { stop-color: var(--ex90-lane-dash); }
-  .ex90-stop-road { stop-color: var(--ex90-road); }
+  .ex90-stop-road { stop-color: var(--ex90-green-1); stop-opacity: var(--ex90-green-1a); }
+  .ex90-stop-road2 { stop-color: var(--ex90-green-2); stop-opacity: var(--ex90-green-2a); }
+  .ex90-stop-road3 { stop-color: var(--ex90-green-3); stop-opacity: var(--ex90-green-3a); }
   .ex30-port-road { display: none; }
   .ex90-land-road { display: inline; }
   /* EX30 후면 이미지: 세로 원근 좌표(보이는 차체 x18~101·y345~431)를 가로 도로 하단 중앙으로 이동·확대 */
@@ -1541,8 +1549,9 @@ body {
                   <stop offset="1" class="ex90-stop" stop-opacity="0"/>
                 </linearGradient>
                 <linearGradient id="ex90RoadFade" gradientUnits="userSpaceOnUse" x1="0" y1="360" x2="0" y2="30">
-                  <stop offset="0" class="ex90-stop-road" stop-opacity="1"/>
-                  <stop offset="1" class="ex90-stop-road" stop-opacity="0"/>
+                  <stop offset="0" class="ex90-stop-road"/>
+                  <stop offset="0.68" class="ex90-stop-road2"/>
+                  <stop offset="1" class="ex90-stop-road3"/>
                 </linearGradient>
                 <radialGradient id="ex90GroundShadow" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
