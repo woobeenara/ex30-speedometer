@@ -14,9 +14,9 @@
   세 가지 구상:
   1. 1970년대 아날로그 크롬 베젤과 주황색 바늘이 달린 클래식 기계식 계기판
   2. 스칸디나비안 디지털 + 아날로그 하이브리드 워치페이스
-  3. 10가지 자동차 명가 아날로그 클러스터(볼보 R-Design 블루·포르쉐 911·벤츠 크롬 등)를 전환하며 쓰는 회전 바늘 + 6시 방향 디지털 LCD 계기판
+  3. 볼보 클러스터 2종(볼보 디지털 EX30 클러스터 · 볼보 R-Design 블루 아날로그)을 전환하며 쓰는 계기판
 
-  선택: 3번. 메탈릭 다중 링 베젤과 270° 정밀 눈금, 부드럽게 회전하는 아날로그 바늘, 6시 방향 디지털 속도 LCD 창을 갖추고 상단 피커에서 10종 테마를 즉시 전환·저장한다.
+  선택: 3번. 볼보 디지털(기본)과 볼보 R-Design 아날로그 2종만 유지하며 상단 피커에서 즉시 전환·저장한다.
 */
 :root {
   --bg: #0A0E16;
@@ -579,81 +579,6 @@ body {
   padding: 6px 2px 2px;
 }
 
-/* 디지털 클러스터 5종 (타이칸 튜브/아크 SVG) */
-.digital-svg {
-  display: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
-}
-.gauge-box.is-digital .gauge-svg {
-  display: none;
-}
-.gauge-box.is-digital .digital-svg {
-  display: block;
-}
-
-.dig-arc-fill {
-  transition: stroke-dashoffset 0.1s linear;
-}
-.dig-pointer-group {
-  transform-origin: 150px 150px;
-  transition: transform 0.1s linear;
-}
-.dig-top-label {
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  fill: var(--lcd-unit);
-  text-anchor: middle;
-}
-.dig-main-speed {
-  font-family: "JetBrains Mono", "Barlow Condensed", sans-serif;
-  font-size: 86px;
-  font-weight: 800;
-  fill: var(--lcd-fg);
-  text-anchor: middle;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-.dig-main-unit {
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  fill: var(--lcd-unit);
-  text-anchor: middle;
-}
-.dig-bottom-sub {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  font-weight: 700;
-  fill: var(--lcd-unit);
-  text-anchor: middle;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 스킨별 개성 */
-.digital-svg[data-dig="retro-7seg"] .dig-main-speed {
-  font-family: "DSEG7 Classic", "JetBrains Mono", monospace;
-  font-size: 62px;
-  letter-spacing: 0.02em;
-}
-.digital-svg[data-dig="f1-telemetry"] .dig-arc-fill {
-  stroke-dasharray: 14 7 !important;
-}
-.digital-svg[data-dig="retro-7seg"] .dig-arc-fill {
-  stroke-dasharray: 10 5 !important;
-}
-.digital-svg[data-dig="fighter-hud"] .dig-hud-bracket {
-  opacity: 0.85;
-}
-.digital-svg:not([data-dig="fighter-hud"]) .dig-hud-bracket {
-  opacity: 0;
-}
-
 /* 볼보 순정 디지털 클러스터 (EX90/EX30 스칸디나비안 화이트 바형) */
 .volvo-panel {
   display: none;
@@ -668,8 +593,7 @@ body {
   aspect-ratio: auto;
   padding: 4px 0;
 }
-.gauge-box.is-volvo-digital .gauge-svg,
-.gauge-box.is-volvo-digital .digital-svg {
+.gauge-box.is-volvo-digital .gauge-svg {
   display: none;
 }
 .gauge-box.is-volvo-digital .volvo-panel {
@@ -972,200 +896,6 @@ body {
   color: #FFFFFF;
 }
 
-/* BMW iDrive 8 커브드 디지털 클러스터 */
-.bmw-panel {
-  display: none;
-  width: 100%;
-  background: linear-gradient(180deg, #090D16 0%, #04060B 100%);
-  padding: 26px 14px;
-  border-radius: 22px;
-  border: 2px solid #1E293B;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-}
-.gauge-box.is-bmw-idrive {
-  aspect-ratio: auto;
-  padding: 6px 0;
-}
-.gauge-box.is-bmw-idrive .gauge-svg,
-.gauge-box.is-bmw-idrive .digital-svg,
-.gauge-box.is-bmw-idrive .volvo-panel,
-.gauge-box.is-bmw-idrive .ioniq-panel {
-  display: none;
-}
-.gauge-box.is-bmw-idrive .bmw-panel {
-  display: block;
-}
-.bmw-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* 현대 아이오닉 EV 파라메트릭 픽셀 클러스터 */
-.ioniq-panel {
-  display: none;
-  width: 100%;
-  background: #0B1018;
-  padding: 10px;
-  border-radius: 22px;
-  border: 2px solid #263244;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-}
-.gauge-box.is-ioniq-ev {
-  aspect-ratio: auto;
-  padding: 6px 0;
-}
-.gauge-box.is-ioniq-ev .gauge-svg,
-.gauge-box.is-ioniq-ev .digital-svg,
-.gauge-box.is-ioniq-ev .volvo-panel,
-.gauge-box.is-ioniq-ev .bmw-panel {
-  display: none;
-}
-.gauge-box.is-ioniq-ev .ioniq-panel {
-  display: block;
-}
-.gauge-box.is-night-volvo .ioniq-screen {
-  background: linear-gradient(180deg, #0D131F 0%, #070B12 100%);
-  color: #F8FAFC;
-}
-.gauge-box.is-night-volvo .ioniq-px { background: #334155; }
-.gauge-box.is-night-volvo .ioniq-px.on { background: #00D2FF; box-shadow: 0 0 8px rgba(0, 210, 255, 0.55); }
-.gauge-box.is-night-volvo .ioniq-badge { color: #38BDF8; }
-.gauge-box.is-night-volvo .ioniq-speed { color: #F8FAFC; }
-.gauge-box.is-night-volvo .ioniq-unit,
-.gauge-box.is-night-volvo .ioniq-side-label,
-.gauge-box.is-night-volvo .ioniq-footer { color: #94A3B8; }
-.gauge-box.is-night-volvo .ioniq-bar-track { background: rgba(148, 163, 184, 0.2); }
-.gauge-box.is-night-volvo .ioniq-gear-pill { background: rgba(148, 163, 184, 0.16); color: #E2E8F0; }
-.gauge-box.is-night-volvo .ioniq-gear-pill.driving { background: rgba(56, 189, 248, 0.2); color: #38BDF8; }
-.gauge-box.is-night-volvo .ioniq-gear-pill.rev { background: rgba(248, 113, 113, 0.2); color: #F87171; }
-
-.ioniq-screen {
-  background: linear-gradient(180deg, #F5F8FC 0%, #E9EFF6 100%);
-  border-radius: 14px;
-  padding: 22px 20px 18px;
-  min-height: 290px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #0F172A;
-}
-.ioniq-pixel-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.ioniq-pixels {
-  display: flex;
-  gap: 4px;
-}
-.ioniq-px {
-  width: 7px;
-  height: 7px;
-  border-radius: 1.5px;
-  background: #CBD5E1;
-}
-.ioniq-px.on {
-  background: #00AAD2;
-  box-shadow: 0 0 6px rgba(0, 170, 210, 0.45);
-}
-.ioniq-badge {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #0284C7;
-}
-.ioniq-main {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-  margin: 8px 0;
-}
-.ioniq-side {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ioniq-side-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #64748B;
-}
-.ioniq-bar-track {
-  height: 14px;
-  background: #CBD5E1;
-  border-radius: 3px;
-  overflow: hidden;
-  display: flex;
-  gap: 2px;
-  padding: 1.5px;
-}
-.ioniq-bar-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #00AAD2, #2563EB);
-  border-radius: 2px;
-  transition: width 0.12s linear;
-}
-.ioniq-pwr-fill {
-  height: 100%;
-  width: 0%;
-  background: #00AAD2;
-  border-radius: 2px;
-  transition: width 0.12s linear, background 0.12s linear;
-}
-.ioniq-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.ioniq-speed {
-  font-family: "Pretendard", sans-serif;
-  font-size: 104px;
-  font-weight: 700;
-  line-height: 0.92;
-  color: #0F172A;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-.ioniq-unit {
-  font-size: 16px;
-  font-weight: 700;
-  color: #475569;
-  margin-top: 6px;
-}
-.ioniq-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: #475569;
-  border-top: 1px solid #CBD5E1;
-  padding-top: 12px;
-}
-.ioniq-gear-pill {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #0F172A;
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-/* 벤츠 MBUX 앰비언트 글로우 */
-.digital-svg[data-dig="benz-mbux"] .dig-arc-fill {
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.55));
-}
-.digital-svg[data-dig="benz-mbux"] .dig-main-speed {
-  font-weight: 300;
-  fill: #FEF3C7;
-}
-
 @media (min-width: 640px) and (orientation: landscape), (min-width: 780px) {
   .cluster-wrap {
     flex-direction: row;
@@ -1204,7 +934,7 @@ body {
     <button id="nightBtn" class="night-btn" type="button" aria-label="주간/야간 모드 전환">자동</button>
     <button id="themeBtn" class="theme-btn" type="button" aria-label="클러스터 테마 선택">
       <span class="theme-swatch"></span>
-      <span id="themeName">볼보 R-Design</span>
+      <span id="themeName">볼보 디지털</span>
       <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
     </button>
   </div>
@@ -1248,49 +978,6 @@ body {
       <!-- 중앙 허브 캡 -->
       <circle cx="150" cy="150" r="14" fill="var(--cap-bg)" stroke="var(--cap-rim)" stroke-width="2" />
       <circle cx="150" cy="150" r="5" fill="var(--cap-rim)" opacity="0.55" />
-    </svg>
-
-    <svg id="digitalSvg" class="digital-svg" viewBox="0 0 300 300" data-dig="taycan-ev">
-      <defs>
-        <radialGradient id="digDialGrad" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stop-color="var(--dial-bg)" />
-          <stop offset="100%" stop-color="var(--dial-bg2)" />
-        </radialGradient>
-      </defs>
-
-      <!-- 외곽 메탈 튜브 링 -->
-      <circle cx="150" cy="150" r="147" fill="none" stroke="var(--lcd-border)" stroke-width="2.2" opacity="0.85" />
-      <circle cx="150" cy="150" r="143" fill="url(#digDialGrad)" />
-
-      <!-- 타이칸 스타일 동심원 트랙 7겹 -->
-      <circle cx="150" cy="150" r="123" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-      <circle cx="150" cy="150" r="117" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-      <circle cx="150" cy="150" r="111" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-      <circle cx="150" cy="150" r="105" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-      <circle cx="150" cy="150" r="99" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-      <circle cx="150" cy="150" r="93" fill="none" stroke="var(--dial-ring)" stroke-width="0.9" />
-
-      <!-- 270° 아크 게이지 배경 & 채움 -->
-      <path d="M 55.25 244.75 A 134 134 0 1 1 244.75 244.75" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="11" stroke-linecap="butt" />
-      <path id="digArcFill" class="dig-arc-fill" d="M 55.25 244.75 A 134 134 0 1 1 244.75 244.75" fill="none" stroke="var(--accent)" stroke-width="11" stroke-dasharray="631.5" stroke-dashoffset="631.5" stroke-linecap="butt" />
-
-      <!-- 외곽 회전 엣지 포인터 (타이칸 스타일) -->
-      <g id="digPointerGroup" class="dig-pointer-group" style="transform: rotate(-135deg);">
-        <rect x="143" y="10" width="14" height="12" rx="2" fill="var(--accent)" />
-        <rect x="148.5" y="10" width="3" height="32" rx="1.5" fill="var(--needle)" />
-      </g>
-
-      <!-- 전투기 HUD 전용 조준 브래킷 -->
-      <g class="dig-hud-bracket" stroke="var(--lcd-fg)" stroke-width="2" fill="none">
-        <polyline points="82,118 70,118 70,182 82,182" />
-        <polyline points="218,118 230,118 230,182 218,182" />
-      </g>
-
-      <!-- 중앙 디지털 정보 -->
-      <text id="digTopLabel" x="150" y="92" class="dig-top-label">TAYCAN SPORT</text>
-      <text id="digSpeed" x="150" y="178" class="dig-main-speed">0</text>
-      <text x="150" y="208" class="dig-main-unit">km/h</text>
-      <text id="digBottomSub" x="150" y="254" class="dig-bottom-sub">P · READY</text>
     </svg>
 
     <div id="volvoPanel" class="volvo-panel" aria-label="볼보 EX30 디지털 클러스터">
@@ -1384,67 +1071,6 @@ body {
       </div>
     </div>
 
-    <div id="bmwPanel" class="bmw-panel" aria-label="BMW iDrive 8 디지털 클러스터">
-      <svg class="bmw-svg" viewBox="0 0 360 190">
-        <defs>
-          <linearGradient id="bmwSpeedGrad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#0284C7"/>
-            <stop offset="55%" stop-color="#6366F1"/>
-            <stop offset="100%" stop-color="#EF4444"/>
-          </linearGradient>
-          <linearGradient id="bmwPowerGrad" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#10B981"/>
-            <stop offset="50%" stop-color="#06B6D4"/>
-            <stop offset="100%" stop-color="#3B82F6"/>
-          </linearGradient>
-        </defs>
-        <!-- 좌측 속도 부메랑 트랙 & 채움 -->
-        <polyline points="84,26 42,95 84,164" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        <polyline id="bmwSpeedArc" points="84,164 42,95 84,26" fill="none" stroke="url(#bmwSpeedGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="162" stroke-dashoffset="162"/>
-        <!-- 우측 파워 부메랑 트랙 & 채움 -->
-        <polyline points="276,26 318,95 276,164" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        <polyline id="bmwPowerArc" points="276,164 318,95 276,26" fill="none" stroke="url(#bmwPowerGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="162" stroke-dashoffset="162"/>
-        <!-- 라벨 & 중앙 속도 -->
-        <text x="180" y="34" text-anchor="middle" fill="#38BDF8" font-size="10" font-weight="800" letter-spacing="2.2">BMW iDRIVE 8</text>
-        <text x="58" y="182" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">SPEED</text>
-        <text x="302" y="182" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="700">ePOWER</text>
-        <text id="bmwSpeed" x="180" y="118" text-anchor="middle" fill="#F8FAFC" font-size="86" font-weight="700" font-family="Pretendard, sans-serif">0</text>
-        <text x="180" y="142" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700">km/h</text>
-        <text id="bmwBottomSub" x="180" y="168" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">P · READY</text>
-      </svg>
-    </div>
-
-    <div id="ioniqPanel" class="ioniq-panel" aria-label="현대 아이오닉 EV 디지털 클러스터">
-      <div class="ioniq-screen">
-        <div class="ioniq-pixel-bar">
-          <div class="ioniq-pixels">
-            <span class="ioniq-px on"></span><span class="ioniq-px on"></span><span class="ioniq-px on"></span><span class="ioniq-px"></span>
-          </div>
-          <span class="ioniq-badge">IONIQ EV · PIXEL</span>
-          <div class="ioniq-pixels">
-            <span class="ioniq-px"></span><span class="ioniq-px on"></span><span class="ioniq-px on"></span><span class="ioniq-px on"></span>
-          </div>
-        </div>
-        <div class="ioniq-main">
-          <div class="ioniq-side">
-            <span class="ioniq-side-label">SPEED BAR</span>
-            <div class="ioniq-bar-track"><div id="ioniqSpeedFill" class="ioniq-bar-fill"></div></div>
-          </div>
-          <div class="ioniq-center">
-            <span id="ioniqSpeed" class="ioniq-speed">0</span>
-            <span class="ioniq-unit">km/h</span>
-          </div>
-          <div class="ioniq-side">
-            <span id="ioniqPwrLabel" class="ioniq-side-label">CHARGE · PWR</span>
-            <div class="ioniq-bar-track"><div id="ioniqPwrFill" class="ioniq-pwr-fill"></div></div>
-          </div>
-        </div>
-        <div class="ioniq-footer">
-          <span id="ioniqMeta">0.0 km</span>
-          <span id="ioniqGearPill" class="ioniq-gear-pill">P · READY</span>
-        </div>
-      </div>
-    </div>
   
   </section>
 
@@ -1500,11 +1126,11 @@ body {
   </section>
 </main>
 
-<!-- 10종 테마 선택 시트 -->
+<!-- 볼보 2종 테마 선택 시트 -->
 <div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="클러스터 테마 선택">
   <div class="sheet">
     <div class="sheet-head">
-      <div class="sheet-title">클러스터 테마 (10종)</div>
+      <div class="sheet-title">클러스터 테마 (2종)</div>
       <button id="sheetClose" class="sheet-close" type="button" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
@@ -1524,77 +1150,8 @@ body {
   const THEME_KEY = "ex30_cluster_skin";
   const NIGHT_KEY = "ex30_night_mode";
 
+  // 스킨은 볼보 2종만 유지: 볼보 디지털(기본) · 볼보 아날로그(R-Design)
   const THEMES = [
-    {
-      id: "volvo-r", name: "볼보 R-Design", mode: "analog",
-      vars: {
-        "--bg": "#0A0E16", "--panel": "#131924", "--btn-bg": "#1B2333",
-        "--bezel-1": "#AEB8C6", "--bezel-2": "#687382", "--bezel-3": "#D2DAE4", "--bezel-4": "#2E3642",
-        "--dial-bg": "#133C82", "--dial-bg2": "#0A2048", "--dial-ring": "rgba(130,185,255,0.35)",
-        "--tick-major": "#F5F8FF", "--tick-minor": "rgba(175,210,255,0.7)", "--dial-num": "#F5F8FF",
-        "--needle": "#FF4E2A", "--cap-bg": "#202A3A", "--cap-rim": "#BEC8D7",
-        "--lcd-bg": "#08132B", "--lcd-border": "#467DCD", "--lcd-fg": "#7DDAFF", "--lcd-unit": "#96BEEB",
-        "--accent": "#38BDF8", "--btn-primary": "#1676D2"
-      }
-    },
-    {
-      id: "porsche-911", name: "포르쉐 911", mode: "analog",
-      vars: {
-        "--bg": "#090A0D", "--panel": "#14161C", "--btn-bg": "#1F232C",
-        "--bezel-1": "#585D68", "--bezel-2": "#2D3038", "--bezel-3": "#7C8391", "--bezel-4": "#17191E",
-        "--dial-bg": "#181A20", "--dial-bg2": "#0C0D11", "--dial-ring": "rgba(255,255,255,0.14)",
-        "--tick-major": "#F5F5F7", "--tick-minor": "rgba(210,214,222,0.55)", "--dial-num": "#F5F5F7",
-        "--needle": "#FF6218", "--cap-bg": "#121317", "--cap-rim": "#656B78",
-        "--lcd-bg": "#1B1005", "--lcd-border": "#A25B18", "--lcd-fg": "#FFB02E", "--lcd-unit": "#D68A2D",
-        "--accent": "#FF9128", "--btn-primary": "#D44D16"
-      }
-    },
-    {
-      id: "ferrari-giallo", name: "페라리 옐로우", mode: "analog",
-      vars: {
-        "--bg": "#110E0A", "--panel": "#1B1712", "--btn-bg": "#28221A",
-        "--bezel-1": "#D0D4DC", "--bezel-2": "#747982", "--bezel-3": "#ECEFF4", "--bezel-4": "#3A3D44",
-        "--dial-bg": "#FACC15", "--dial-bg2": "#CA9A04", "--dial-ring": "rgba(20,20,20,0.22)",
-        "--tick-major": "#111111", "--tick-minor": "rgba(25,25,25,0.58)", "--dial-num": "#111111",
-        "--needle": "#DC2626", "--cap-bg": "#1F2024", "--cap-rim": "#9CA3AF",
-        "--lcd-bg": "#15130E", "--lcd-border": "#713F12", "--lcd-fg": "#FDE047", "--lcd-unit": "#CA8A04",
-        "--accent": "#FACC15", "--btn-primary": "#DC2626"
-      },
-      nightVars: {
-        "--dial-bg": "#2B2206", "--dial-bg2": "#141003", "--dial-ring": "rgba(250,204,21,0.3)",
-        "--tick-major": "#FACC15", "--tick-minor": "rgba(250,204,21,0.55)", "--dial-num": "#FDE047",
-        "--needle": "#EF4444", "--cap-bg": "#1F1B10", "--cap-rim": "#856404"
-      }
-    },
-    {
-      id: "mini-cream", name: "미니 클래식 크림", mode: "analog",
-      vars: {
-        "--bg": "#13110E", "--panel": "#1E1B16", "--btn-bg": "#2B261F",
-        "--bezel-1": "#D8D3C8", "--bezel-2": "#8A8375", "--bezel-3": "#F0ECE2", "--bezel-4": "#4B463C",
-        "--dial-bg": "#F5EFE0", "--dial-bg2": "#DED4BE", "--dial-ring": "rgba(75,60,40,0.22)",
-        "--tick-major": "#262018", "--tick-minor": "rgba(85,72,56,0.55)", "--dial-num": "#262018",
-        "--needle": "#C83228", "--cap-bg": "#C8BEA8", "--cap-rim": "#7A705E",
-        "--lcd-bg": "#1F1A14", "--lcd-border": "#8C7B62", "--lcd-fg": "#FBBF24", "--lcd-unit": "#D6B06A",
-        "--accent": "#F59E0B", "--btn-primary": "#B45309"
-      },
-      nightVars: {
-        "--dial-bg": "#241F18", "--dial-bg2": "#120F0B", "--dial-ring": "rgba(237,227,206,0.24)",
-        "--tick-major": "#EDE3CE", "--tick-minor": "rgba(214,198,165,0.52)", "--dial-num": "#EDE3CE",
-        "--needle": "#E04438", "--cap-bg": "#2A231B", "--cap-rim": "#7A705E"
-      }
-    },
-    {
-      id: "lambo-neon", name: "람보르기니 네온", mode: "analog",
-      vars: {
-        "--bg": "#080A09", "--panel": "#101513", "--btn-bg": "#19221E",
-        "--bezel-1": "#4B524E", "--bezel-2": "#242826", "--bezel-3": "#6D7872", "--bezel-4": "#141816",
-        "--dial-bg": "#121714", "--dial-bg2": "#080B09", "--dial-ring": "rgba(163,230,53,0.32)",
-        "--tick-major": "#ECFCCB", "--tick-minor": "rgba(163,230,53,0.65)", "--dial-num": "#D9F99D",
-        "--needle": "#A3E635", "--cap-bg": "#141A16", "--cap-rim": "#84CC16",
-        "--lcd-bg": "#0B1209", "--lcd-border": "#65A30D", "--lcd-fg": "#BEF264", "--lcd-unit": "#A3E635",
-        "--accent": "#A3E635", "--btn-primary": "#65A30D"
-      }
-    },
     {
       id: "volvo-digital", name: "볼보 디지털", mode: "digital", badge: "VOLVO DIGITAL",
       vars: {
@@ -1606,43 +1163,15 @@ body {
       }
     },
     {
-      id: "taycan-ev", name: "타이칸 스포츠", mode: "digital", badge: "TAYCAN SPORT",
+      id: "volvo-r", name: "볼보 R-Design", mode: "analog",
       vars: {
-        "--bg": "#06080C", "--panel": "#10141C", "--btn-bg": "#19202D",
-        "--dial-bg": "#121822", "--dial-bg2": "#070A0F", "--dial-ring": "rgba(180,210,245,0.16)",
-        "--needle": "#FFFFFF",
-        "--lcd-bg": "#0B111A", "--lcd-border": "#64748B", "--lcd-fg": "#F8FAFC", "--lcd-unit": "#94A3B8",
-        "--accent": "#38BDF8", "--btn-primary": "#0284C7"
-      }
-    },
-    {
-      id: "bmw-idrive", name: "BMW iDrive 8", mode: "digital", badge: "BMW iDRIVE 8",
-      vars: {
-        "--bg": "#050811", "--panel": "#0D1322", "--btn-bg": "#172036",
-        "--dial-bg": "#0B1120", "--dial-bg2": "#050811", "--dial-ring": "rgba(56,189,248,0.22)",
-        "--needle": "#38BDF8",
-        "--lcd-bg": "#080D1A", "--lcd-border": "#1D4ED8", "--lcd-fg": "#F8FAFC", "--lcd-unit": "#60A5FA",
-        "--accent": "#38BDF8", "--btn-primary": "#2563EB"
-      }
-    },
-    {
-      id: "benz-mbux", name: "벤츠 MBUX", mode: "digital", badge: "MERCEDES MBUX",
-      vars: {
-        "--bg": "#080706", "--panel": "#14110E", "--btn-bg": "#211C17",
-        "--dial-bg": "#17120E", "--dial-bg2": "#090705", "--dial-ring": "rgba(245,158,11,0.25)",
-        "--needle": "#F59E0B",
-        "--lcd-bg": "#100D0A", "--lcd-border": "#B45309", "--lcd-fg": "#FEF3C7", "--lcd-unit": "#FBBF24",
-        "--accent": "#F59E0B", "--btn-primary": "#D97706"
-      }
-    },
-    {
-      id: "ioniq-ev", name: "아이오닉 EV", mode: "digital", badge: "IONIQ EV",
-      vars: {
-        "--bg": "#0A1018", "--panel": "#131C28", "--btn-bg": "#1D2A3B",
-        "--dial-bg": "#F5F8FC", "--dial-bg2": "#E2E8F0", "--dial-ring": "rgba(0,170,210,0.22)",
-        "--needle": "#00AAD2",
-        "--lcd-bg": "#F5F8FC", "--lcd-border": "#00AAD2", "--lcd-fg": "#0F172A", "--lcd-unit": "#0284C7",
-        "--accent": "#00AAD2", "--btn-primary": "#0284C7"
+        "--bg": "#0A0E16", "--panel": "#131924", "--btn-bg": "#1B2333",
+        "--bezel-1": "#AEB8C6", "--bezel-2": "#687382", "--bezel-3": "#D2DAE4", "--bezel-4": "#2E3642",
+        "--dial-bg": "#133C82", "--dial-bg2": "#0A2048", "--dial-ring": "rgba(130,185,255,0.35)",
+        "--tick-major": "#F5F8FF", "--tick-minor": "rgba(175,210,255,0.7)", "--dial-num": "#F5F8FF",
+        "--needle": "#FF4E2A", "--cap-bg": "#202A3A", "--cap-rim": "#BEC8D7",
+        "--lcd-bg": "#08132B", "--lcd-border": "#467DCD", "--lcd-fg": "#7DDAFF", "--lcd-unit": "#96BEEB",
+        "--accent": "#38BDF8", "--btn-primary": "#1676D2"
       }
     }
   ];
@@ -1729,12 +1258,6 @@ body {
   const sheetBackdrop = $("sheetBackdrop");
   const themeGrid = $("themeGrid");
   const gaugeBox = document.querySelector(".gauge-box");
-  const digitalSvg = $("digitalSvg");
-  const digArcFill = $("digArcFill");
-  const digPointerGroup = $("digPointerGroup");
-  const digTopLabel = $("digTopLabel");
-  const digSpeed = $("digSpeed");
-  const digBottomSub = $("digBottomSub");
   const volvoReady = $("volvoReady");
   const volvoSpeed = $("volvoSpeed");
   const volvoRoadSvg = $("volvoRoadSvg");
@@ -1769,16 +1292,6 @@ body {
   const volvoClock = $("volvoClock");
   const volvoPilotBadge = $("volvoPilotBadge");
   const volvoTripMeta = $("volvoTripMeta");
-  const bmwSpeed = $("bmwSpeed");
-  const bmwSpeedArc = $("bmwSpeedArc");
-  const bmwPowerArc = $("bmwPowerArc");
-  const bmwBottomSub = $("bmwBottomSub");
-  const ioniqSpeed = $("ioniqSpeed");
-  const ioniqSpeedFill = $("ioniqSpeedFill");
-  const ioniqPwrLabel = $("ioniqPwrLabel");
-  const ioniqPwrFill = $("ioniqPwrFill");
-  const ioniqMeta = $("ioniqMeta");
-  const ioniqGearPill = $("ioniqGearPill");
 
   function polar(cx, cy, r, deg) {
     const rad = (deg * Math.PI) / 180;
@@ -1830,17 +1343,10 @@ body {
     const isNight = nightMode === "night" || (nightMode === "auto" && isAutoNightNow());
     applyThemeVars(t, isNight);
     themeName.textContent = t.name;
-    gaugeBox.classList.remove("is-digital", "is-volvo-digital", "is-bmw-idrive", "is-ioniq-ev");
+    // 볼보 디지털/아날로그 2종만 유지: 기본은 아날로그 dial, volvo-digital만 패널 전환
+    gaugeBox.classList.remove("is-volvo-digital");
     if (t.id === "volvo-digital") {
       gaugeBox.classList.add("is-volvo-digital");
-    } else if (t.id === "bmw-idrive") {
-      gaugeBox.classList.add("is-bmw-idrive");
-    } else if (t.id === "ioniq-ev") {
-      gaugeBox.classList.add("is-ioniq-ev");
-    } else if (t.mode === "digital") {
-      gaugeBox.classList.add("is-digital");
-      digitalSvg.setAttribute("data-dig", t.id);
-      digTopLabel.textContent = t.badge || "DIGITAL";
     }
     renderThemeGrid();
   }
@@ -1848,8 +1354,8 @@ body {
   function renderThemeGrid() {
     themeGrid.innerHTML = "";
     const groups = [
-      { label: "디지털 클러스터 (5종)", items: THEMES.filter((t) => t.mode === "digital") },
-      { label: "아날로그 클러스터 (5종)", items: THEMES.filter((t) => t.mode === "analog") }
+      { label: "볼보 디지털", items: THEMES.filter((t) => t.mode === "digital") },
+      { label: "볼보 아날로그", items: THEMES.filter((t) => t.mode === "analog") }
     ];
     groups.forEach((g) => {
       const h = document.createElement("div");
@@ -1893,9 +1399,6 @@ body {
     const clamped = Math.max(0, Math.min(MAX_SPEED, kmh));
     const rot = -135 + SWEEP_DEG * (clamped / MAX_SPEED);
     needleGroup.style.transform = `rotate(${rot.toFixed(1)}deg)`;
-    digPointerGroup.style.transform = `rotate(${rot.toFixed(1)}deg)`;
-    const arcLen = 631.5;
-    digArcFill.style.strokeDashoffset = (arcLen * (1 - clamped / MAX_SPEED)).toFixed(1);
   }
 
   function syncVolvoGearUI() {
@@ -1913,12 +1416,6 @@ body {
     volvoReady.textContent = isRev ? "REVERSE" : (isDrive ? "DRIVE" : "READY");
     volvoReady.className = "volvo-ready" + (isDrive ? " driving" : "");
     volvoReady.style.color = isRev ? "#DC2626" : "";
-    ioniqGearPill.textContent = isRev ? "R · REVERSE" : (isDrive ? "D · DRIVE" : "P · READY");
-    ioniqGearPill.style.background = isRev ? "#DC2626" : "";
-    const offStr = offset > 0 ? `+${offset}` : `${offset}`;
-    const rawStr = lastRawKmh === null ? "--" : String(Math.round(lastRawKmh));
-    bmwBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
-    digBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
   }
 
   function updateVolvoPowerBar(accelMps2) {
@@ -1931,16 +1428,6 @@ body {
       volvoPowerFill.className = "volvo-power-fill down";
       volvoPowerFill.style.height = `${pct}%`;
     }
-    const pwrRatio = Math.min(1, Math.abs(clamped) / 3.5);
-    bmwPowerArc.setAttribute("stroke-dashoffset", (162 * (1 - pwrRatio)).toFixed(1));
-    ioniqPwrFill.style.width = `${Math.round(pwrRatio * 100)}%`;
-    if (clamped < -0.25) {
-      ioniqPwrLabel.textContent = "CHARGE (회생)";
-      ioniqPwrFill.style.background = "#16A34A";
-    } else {
-      ioniqPwrLabel.textContent = "POWER";
-      ioniqPwrFill.style.background = "#00AAD2";
-    }
   }
 
   function renderSpeed(rawKmh) {
@@ -1950,16 +1437,7 @@ body {
     if (rawKmh === null) {
       lcdSpeed.textContent = "0";
       lcdSub.textContent = `${currentGear} · 0.0 km`;
-      digSpeed.textContent = "0";
-      digBottomSub.textContent = `${currentGear} · READY`;
       volvoSpeed.textContent = "0";
-      
-      
-      bmwSpeed.textContent = "0";
-      bmwSpeedArc.setAttribute("stroke-dashoffset", "162");
-      ioniqSpeed.textContent = "0";
-      ioniqSpeedFill.style.width = "0%";
-      ioniqMeta.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
       prevSpeedSample = null;
       currentAccelMps2 = 0;
       currentGear = "P";
@@ -1979,19 +1457,10 @@ body {
     const displayKmh = rawKmh < 1.2 ? 0 : Math.max(0, Math.round(rawKmh + offset));
     lcdSpeed.textContent = String(displayKmh);
     lcdSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
-    digSpeed.textContent = String(displayKmh);
-    digBottomSub.textContent = `${currentGear} · ${(tripDistMeters / 1000).toFixed(1)} km`;
     volvoSpeed.textContent = String(displayKmh);
     
     if (volvoTopRef) volvoTopRef.textContent = maxKmh > 0 ? String(maxKmh) : String(roundedRaw);
     if (volvoTripKm) volvoTripKm.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
-    
-    bmwSpeed.textContent = String(displayKmh);
-    const spdRatio = Math.min(1, displayKmh / MAX_SPEED);
-    bmwSpeedArc.setAttribute("stroke-dashoffset", (162 * (1 - spdRatio)).toFixed(1));
-    ioniqSpeed.textContent = String(displayKmh);
-    ioniqSpeedFill.style.width = `${Math.round(spdRatio * 100)}%`;
-    ioniqMeta.textContent = `${(tripDistMeters / 1000).toFixed(1)} km`;
 
     if (now - lastImuAccelTs > 400 && prevSpeedSample && now > prevSpeedSample.ts) {
       const dt = (now - prevSpeedSample.ts) / 1000;
