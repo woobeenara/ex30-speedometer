@@ -2740,6 +2740,17 @@ body {
     if (volvoRoadSvg) relayoutRO.observe(volvoRoadSvg);
   }
 
+  // 좌측 하단 시계 (HH:MM, 24시간제) — 즉시 표시 + 15초 주기 + 화면 복귀 시 갱신
+  function updateVolvoClock() {
+    const now = new Date();
+    volvoClock.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  }
+  updateVolvoClock();
+  setInterval(updateVolvoClock, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") updateVolvoClock();
+  });
+
   // 초기화
   buildDial();
   applyTheme(currentThemeId);
